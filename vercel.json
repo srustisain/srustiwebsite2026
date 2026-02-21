@@ -14,13 +14,13 @@
     }
   ],
   "rewrites": [
-    { "source": "/pipeline", "destination": "/design-1-pipeline.html" },
-    { "source": "/wellplate", "destination": "/design-2-wellplate.html" },
-    { "source": "/labos", "destination": "/design-3-labos.html" },
-    { "source": "/deck", "destination": "/design-4-deck.html" },
-    { "source": "/neurallab", "destination": "/design-5-neurallab.html" },
-    { "source": "/aiprotocol", "destination": "/design-6-aiprotocol.html" },
-    { "source": "/scanner", "destination": "/design-7-scanner.html" },
-    { "source": "/commandcenter", "destination": "/design-8-commandcenter.html" }
+    { "source": "/pipeline", "destination": "/design-concepts/design-1-pipeline.html" },
+    { "source": "/wellplate", "destination": "/design-concepts/design-2-wellplate.html" },
+    { "source": "/labos", "destination": "/design-concepts/design-3-labos.html" },
+    { "source": "/deck", "destination": "/design-concepts/design-4-deck.html" },
+    { "source": "/neurallab", "destination": "/design-concepts/design-5-neurallab.html" },
+    { "source": "/aiprotocol", "destination": "/design-concepts/design-6-aiprotocol.html" },
+    { "source": "/scanner", "destination": "/design-concepts/design-7-scanner.html" },
+    { "source": "/commandcenter", "destination": "/design-concepts/design-8-commandcenter.html" }
   ]
 }
