@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRUSTI SAIN // Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #030712;
+  --bg-panel: #0a0f1a;
+  --bg-panel-alt: #0d1322;
+  --border: #1a2235;
+  --border-glow: #00F0FF22;
+  --text: #E8ECF1;
+  --text-dim: #6B7A90;
+  --text-muted: #3A4A60;
+  --cyan: #00F0FF;
+  --amber: #FFB800;
+  --green: #00FF9F;
+  --magenta: #FF0066;
+  --cyan-dim: #00F0FF33;
+  --amber-dim: #FFB80033;
+  --green-dim: #00FF9F33;
+  --magenta-dim: #FF006633;
+  --font-sans: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Scan line overlay */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 240, 255, 0.015) 2px,
+    rgba(0, 240, 255, 0.015) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Particle canvas */
+#particleCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ===== HEADER BAR ===== */
+.header-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  background: rgba(10, 15, 26, 0.95);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.header-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.eeg-container {
+  flex: 1;
+  height: 32px;
+  margin: 0 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+.eeg-container svg {
+  width: 100%;
+  height: 100%;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.uptime-counter { color: var(--amber); }
+
+.header-clock { color: var(--text-dim); }
+
+/* ===== MAIN GRID ===== */
+.dashboard {
+  margin-top: 48px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: minmax(60px, auto);
+  gap: 10px;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== PANEL BASE ===== */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.panel:hover {
+  border-color: var(--cyan-dim);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.05);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan-dim), transparent);
+}
+
+/* Panel scan line effect */
+.panel::after {
+  content: '';
+  position: absolute;
+  top: -100%;
+  left: 0; right: 0;
+  height: 200%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.03) 50%,
+    transparent 100%
+  );
+  animation: panel-scan 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes panel-scan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(50%); }
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.panel-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-label .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse-dot 3s ease-in-out infinite;
+}
+
+.panel-status {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.panel-body {
+  padding: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== HERO / SYSTEM OVERVIEW ===== */
+.panel-hero {
+  grid-column: 1 / 8;
+  grid-row: 1 / 5;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 30px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: fadeSlideUp 0.6s ease forwards 0.2s;
+}
+
+.hero-name {
+  font-family: var(--font-sans);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--text), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: 0;
+  animation: fadeSlideUp 0.6s ease forwards 0.4s;
+}
+
+.hero-role {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeSlideUp 0.6s ease forwards 0.6s;
+}
+
+.hero-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  max-width: 480px;
+  opacity: 0;
+  animation: fadeSlideUp 0.6s ease forwards 0.8s;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 24px;
+  opacity: 0;
+  animation: fadeSlideUp 0.6s ease forwards 1.0s;
+}
+
+.hero-stat-value {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.hero-stat-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Hero abstract art */
+.hero-abstract {
+  position: absolute;
+  top: 0; right: 0;
+  width: 45%;
+  height: 100%;
+  opacity: 0.15;
+  z-index: 0;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== LIVE STATS STRIP ===== */
+.panel-stats {
+  grid-column: 8 / 13;
+  grid-row: 1 / 3;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.stat-card {
+  text-align: center;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.stat-card-value {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.stat-card-value.cyan { color: var(--cyan); }
+.stat-card-value.amber { color: var(--amber); }
+.stat-card-value.green { color: var(--green); }
+.stat-card-value.magenta { color: var(--magenta); }
+
+.stat-card-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ===== NEURAL MONITOR ===== */
+.panel-neural {
+  grid-column: 8 / 13;
+  grid-row: 3 / 5;
+}
+
+.neural-canvas {
+  width: 100%;
+  height: 140px;
+  display: block;
+}
+
+.neural-info {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.neural-info span.active { color: var(--cyan); }
+
+/* ===== CAPABILITY MATRIX / RADAR ===== */
+.panel-capabilities {
+  grid-column: 1 / 5;
+  grid-row: 5 / 10;
+}
+
+.radar-canvas {
+  width: 100%;
+  height: 260px;
+  display: block;
+}
+
+.skill-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 10px;
+}
+
+.skill-legend-item {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.skill-legend-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+/* ===== WELLPLATE HEATMAP ===== */
+.panel-wellplate {
+  grid-column: 5 / 9;
+  grid-row: 5 / 10;
+}
+
+.wellplate-canvas {
+  width: 100%;
+  height: 260px;
+  display: block;
+}
+
+.wellplate-info {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ===== ML TRAINING ===== */
+.panel-ml {
+  grid-column: 9 / 13;
+  grid-row: 5 / 10;
+}
+
+.ml-canvas {
+  width: 100%;
+  height: 200px;
+  display: block;
+}
+
+.ml-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ml-metric {
+  text-align: center;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.ml-metric-val {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.ml-metric-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ===== PIPETTE / LAB STATUS ===== */
+.panel-lab {
+  grid-column: 1 / 7;
+  grid-row: 10 / 15;
+}
+
+.lab-canvas {
+  width: 100%;
+  height: 280px;
+  display: block;
+}
+
+.lab-status-bar {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.lab-status-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+}
+
+.lab-status-item .indicator {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+
+.lab-status-item .indicator.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.lab-status-item .indicator.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: pulse-dot 1.5s infinite; }
+
+/* ===== MISSION LOG ===== */
+.panel-log {
+  grid-column: 7 / 13;
+  grid-row: 10 / 15;
+}
+
+.log-entries {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.9;
+  max-height: 300px;
+  overflow: hidden;
+  position: relative;
+}
+
+.log-entries::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60px;
+  background: linear-gradient(transparent, var(--bg-panel));
+  pointer-events: none;
+}
+
+.log-entry {
+  display: flex;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(26, 34, 53, 0.5);
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.log-ts {
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.log-type {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.log-type.exp { background: var(--cyan-dim); color: var(--cyan); }
+.log-type.edu { background: var(--green-dim); color: var(--green); }
+.log-type.cert { background: var(--amber-dim); color: var(--amber); }
+.log-type.proj { background: var(--magenta-dim); color: var(--magenta); }
+
+.log-msg { color: var(--text-dim); }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== ACTIVE PROJECTS ===== */
+.panel-projects {
+  grid-column: 1 / 7;
+  grid-row: 15 / 20;
+}
+
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-card {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  transition: border-color 0.3s;
+}
+
+.project-card:hover {
+  border-color: var(--cyan-dim);
+}
+
+.project-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.project-card-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.project-led {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+.project-led.active { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse-dot 2s infinite; }
+.project-led.review { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse-dot 1.5s infinite; }
+.project-led.deployed { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+.project-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.project-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+
+.project-progress {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.project-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 2s ease;
+}
+
+.project-progress-fill.green { background: linear-gradient(90deg, var(--green), var(--cyan)); }
+.project-progress-fill.amber { background: linear-gradient(90deg, var(--amber), var(--green)); }
+.project-progress-fill.cyan { background: linear-gradient(90deg, var(--cyan), var(--magenta)); }
+
+/* ===== DATA FEED ===== */
+.panel-feed {
+  grid-column: 7 / 10;
+  grid-row: 15 / 20;
+}
+
+.feed-stream {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--text-muted);
+  max-height: 280px;
+  overflow: hidden;
+  position: relative;
+}
+
+.feed-stream::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--bg-panel));
+  pointer-events: none;
+}
+
+.feed-line { opacity: 0; animation: fadeIn 0.2s ease forwards; }
+.feed-line .ts { color: var(--text-muted); }
+.feed-line .val { color: var(--cyan); }
+.feed-line .warn { color: var(--amber); }
+.feed-line .ok { color: var(--green); }
+
+/* ===== COMMS PANEL ===== */
+.panel-comms {
+  grid-column: 10 / 13;
+  grid-row: 15 / 20;
+}
+
+.comms-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comms-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comms-status .blink {
+  display: inline-block;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.comms-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.comms-link:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.comms-link-icon {
+  font-size: 16px;
+  width: 24px;
+  text-align: center;
+}
+
+.comms-signal {
+  margin-top: 12px;
+  height: 40px;
+  position: relative;
+}
+
+.comms-signal-bar {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  background: var(--cyan);
+  border-radius: 2px;
+  opacity: 0.6;
+  animation: signal-bar 1.5s ease-in-out infinite;
+}
+
+@keyframes signal-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+  .dashboard {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .panel-hero { grid-column: 1 / 7; grid-row: 1 / 5; }
+  .panel-stats { grid-column: 1 / 4; grid-row: 5 / 7; }
+  .panel-neural { grid-column: 4 / 7; grid-row: 5 / 7; }
+  .panel-capabilities { grid-column: 1 / 3; grid-row: 7 / 12; }
+  .panel-wellplate { grid-column: 3 / 5; grid-row: 7 / 12; }
+  .panel-ml { grid-column: 5 / 7; grid-row: 7 / 12; }
+  .panel-lab { grid-column: 1 / 7; grid-row: 12 / 17; }
+  .panel-log { grid-column: 1 / 7; grid-row: 17 / 22; }
+  .panel-projects { grid-column: 1 / 4; grid-row: 22 / 27; }
+  .panel-feed { grid-column: 4 / 7; grid-row: 22 / 25; }
+  .panel-comms { grid-column: 4 / 7; grid-row: 25 / 27; }
+  .hero-name { font-size: 38px; }
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .panel-hero, .panel-stats, .panel-neural, .panel-capabilities,
+  .panel-wellplate, .panel-ml, .panel-lab, .panel-log,
+  .panel-projects, .panel-feed, .panel-comms {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .hero-name { font-size: 32px; }
+  .hero-abstract { display: none; }
+  .eeg-container { display: none; }
+  .header-right { gap: 10px; }
+}
+
+/* Smooth scroll for all sections */
+.panel { scroll-margin-top: 60px; }
+</style>
+</head>
+<body>
+
+<!-- Particle Canvas -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ===== HEADER BAR ===== -->
+<header class="header-bar">
+  <div class="header-left">
+    <div class="status-dot"></div>
+    <span class="header-title">SRUSTI.SYS</span>
+  </div>
+  <div class="eeg-container">
+    <svg id="eegSvg" viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path id="eegPath1" fill="none" stroke="#00F0FF" stroke-width="1.2" opacity="0.7"/>
+      <path id="eegPath2" fill="none" stroke="#00FF9F" stroke-width="0.8" opacity="0.4"/>
+      <path id="eegPath3" fill="none" stroke="#FF0066" stroke-width="0.6" opacity="0.3"/>
+    </svg>
+  </div>
+  <div class="header-right">
+    <span class="uptime-counter" id="uptime">UPTIME 00:00:00</span>
+    <span class="header-clock" id="clock">--:--:--</span>
+  </div>
+</header>
+
+<!-- ===== DASHBOARD GRID ===== -->
+<main class="dashboard">
+
+  <!-- HERO / SYSTEM OVERVIEW -->
+  <section class="panel panel-hero">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot"></span>SYSTEM OVERVIEW</span>
+      <span class="panel-status">NOMINAL</span>
+    </div>
+    <div class="panel-body hero-content">
+      <canvas class="hero-abstract" id="heroAbstract"></canvas>
+      <div class="hero-subtitle">Lab Automation x Neuroscience x AI</div>
+      <h1 class="hero-name">Srusti Sain</h1>
+      <p class="hero-role">Lab Automation Engineer</p>
+      <p class="hero-desc">
+        Engineering the intersection of intelligent automation and biological discovery.
+        I design and deploy robotic liquid handling systems, build ML pipelines for lab data,
+        and explore how neuroscience principles can drive smarter automation.
+      </p>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-value" id="statProtocols">0</div>
+          <div class="hero-stat-label">Protocols Deployed</div>
+        </div>
+        <div>
+          <div class="hero-stat-value" id="statSamples">0</div>
+          <div class="hero-stat-label">Samples Processed</div>
+        </div>
+        <div>
+          <div class="hero-stat-value" id="statUptime">0%</div>
+          <div class="hero-stat-label">System Uptime</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE STATS -->
+  <section class="panel panel-stats">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot"></span>LIVE METRICS</span>
+      <span class="panel-status">STREAMING</span>
+    </div>
+    <div class="panel-body">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-value cyan" id="metricPlatforms">3</div>
+          <div class="stat-card-label">Platforms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value amber" id="metricYears">4+</div>
+          <div class="stat-card-label">Years Exp</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value green" id="metricMethods">50+</div>
+          <div class="stat-card-label">Methods Built</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value magenta" id="metricModels">12</div>
+          <div class="stat-card-label">ML Models</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEURAL MONITOR -->
+  <section class="panel panel-neural">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot" style="background:var(--magenta);box-shadow:0 0 6px var(--magenta)"></span>NEURAL MONITOR</span>
+      <span class="panel-status">RECORDING</span>
+    </div>
+    <div class="panel-body">
+      <canvas class="neural-canvas" id="neuralCanvas"></canvas>
+      <div class="neural-info">
+        <span>Alpha: <span class="active">12.4 Hz</span></span>
+        <span>Beta: <span class="active">24.1 Hz</span></span>
+        <span>Theta: <span class="active">6.8 Hz</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITY MATRIX -->
+  <section class="panel panel-capabilities">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></span>CAPABILITY MATRIX</span>
+      <span class="panel-status">CALIBRATED</span>
+    </div>
+    <div class="panel-body">
+      <canvas class="radar-canvas" id="radarCanvas"></canvas>
+      <div class="skill-legend">
+        <div class="skill-legend-item"><div class="skill-legend-dot"></div>Python</div>
+        <div class="skill-legend-item"><div class="skill-legend-dot" style="background:var(--amber)"></div>Lab Auto</div>
+        <div class="skill-legend-item"><div class="skill-legend-dot" style="background:var(--green)"></div>ML/AI</div>
+        <div class="skill-legend-item"><div class="skill-legend-dot" style="background:var(--magenta)"></div>Neuro</div>
+        <div class="skill-legend-item"><div class="skill-legend-dot" style="background:var(--cyan)"></div>Data</div>
+        <div class="skill-legend-item"><div class="skill-legend-dot" style="background:var(--amber)"></div>Methods</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WELLPLATE HEATMAP -->
+  <section class="panel panel-wellplate">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan)"></span>384-WELL ASSAY PLATE</span>
+      <span class="panel-status" id="wellplateStatus">RUNNING</span>
+    </div>
+    <div class="panel-body">
+      <canvas class="wellplate-canvas" id="wellplateCanvas"></canvas>
+      <div class="wellplate-info">
+        <span id="wellCount">0/384 processed</span>
+        <span id="wellTime">ETA: --:--</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ML TRAINING -->
+  <section class="panel panel-ml">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></span>ML TRAINING</span>
+      <span class="panel-status">EPOCH <span id="epochNum">0</span>/100</span>
+    </div>
+    <div class="panel-body">
+      <canvas class="ml-canvas" id="mlCanvas"></canvas>
+      <div class="ml-metrics">
+        <div class="ml-metric">
+          <div class="ml-metric-val" id="mlAccuracy">0%</div>
+          <div class="ml-metric-label">Accuracy</div>
+        </div>
+        <div class="ml-metric">
+          <div class="ml-metric-val" id="mlLoss" style="color:var(--amber)">0.000</div>
+          <div class="ml-metric-label">Loss</div>
+        </div>
+        <div class="ml-metric">
+          <div class="ml-metric-val" id="mlF1" style="color:var(--cyan)">0.00</div>
+          <div class="ml-metric-label">F1 Score</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB STATUS / PIPETTE -->
+  <section class="panel panel-lab">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot"></span>LAB DECK STATUS</span>
+      <span class="panel-status">HAMILTON STAR // ACTIVE</span>
+    </div>
+    <div class="panel-body">
+      <canvas class="lab-canvas" id="labCanvas"></canvas>
+      <div class="lab-status-bar">
+        <div class="lab-status-item"><div class="indicator green"></div>System Online</div>
+        <div class="lab-status-item"><div class="indicator amber"></div>Pipetting</div>
+        <div class="lab-status-item"><div class="indicator green"></div>Tip Rack OK</div>
+        <div class="lab-status-item"><div class="indicator green"></div>Waste < 50%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION LOG -->
+  <section class="panel panel-log">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot" style="background:var(--amber);box-shadow:0 0 6px var(--amber)"></span>MISSION LOG</span>
+      <span class="panel-status">HISTORY</span>
+    </div>
+    <div class="panel-body">
+      <div class="log-entries" id="logEntries"></div>
+    </div>
+  </section>
+
+  <!-- ACTIVE PROJECTS -->
+  <section class="panel panel-projects">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot"></span>ACTIVE PROJECTS</span>
+      <span class="panel-status">4 TRACKED</span>
+    </div>
+    <div class="panel-body">
+      <div class="projects-list">
+        <div class="project-card">
+          <div class="project-card-header">
+            <span class="project-card-title">Automated NGS Library Prep</span>
+            <div class="project-led active"></div>
+          </div>
+          <p class="project-desc">End-to-end Hamilton STAR method for next-gen sequencing library preparation with integrated QC checkpoints.</p>
+          <div class="project-tags">
+            <span class="project-tag">Hamilton</span>
+            <span class="project-tag">NGS</span>
+            <span class="project-tag">Python</span>
+          </div>
+          <div class="project-progress"><div class="project-progress-fill green" style="width:0" data-target="85"></div></div>
+        </div>
+        <div class="project-card">
+          <div class="project-card-header">
+            <span class="project-card-title">Neural Signal Classifier</span>
+            <div class="project-led active"></div>
+          </div>
+          <p class="project-desc">Deep learning model for classifying EEG signal patterns, achieving 94% accuracy on benchmark datasets.</p>
+          <div class="project-tags">
+            <span class="project-tag">PyTorch</span>
+            <span class="project-tag">EEG</span>
+            <span class="project-tag">CNN</span>
+          </div>
+          <div class="project-progress"><div class="project-progress-fill cyan" style="width:0" data-target="92"></div></div>
+        </div>
+        <div class="project-card">
+          <div class="project-card-header">
+            <span class="project-card-title">LLM-Powered Protocol Generator</span>
+            <div class="project-led review"></div>
+          </div>
+          <p class="project-desc">GPT-based system that generates liquid handler protocols from natural language experiment descriptions.</p>
+          <div class="project-tags">
+            <span class="project-tag">LLM</span>
+            <span class="project-tag">NLP</span>
+            <span class="project-tag">Automation</span>
+          </div>
+          <div class="project-progress"><div class="project-progress-fill amber" style="width:0" data-target="68"></div></div>
+        </div>
+        <div class="project-card">
+          <div class="project-card-header">
+            <span class="project-card-title">Multi-Platform Lab Orchestrator</span>
+            <div class="project-led deployed"></div>
+          </div>
+          <p class="project-desc">Unified API layer coordinating Hamilton, Beckman Biomek, and Opentrons systems through a single interface.</p>
+          <div class="project-tags">
+            <span class="project-tag">API</span>
+            <span class="project-tag">Orchestration</span>
+            <span class="project-tag">Microservices</span>
+          </div>
+          <div class="project-progress"><div class="project-progress-fill green" style="width:0" data-target="100"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA FEED -->
+  <section class="panel panel-feed">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan)"></span>DATA STREAM</span>
+      <span class="panel-status">LIVE</span>
+    </div>
+    <div class="panel-body">
+      <div class="feed-stream" id="feedStream"></div>
+    </div>
+  </section>
+
+  <!-- COMMS PANEL -->
+  <section class="panel panel-comms">
+    <div class="panel-header">
+      <span class="panel-label"><span class="dot" style="background:var(--green);box-shadow:0 0 6px var(--green)"></span>COMMS</span>
+      <span class="panel-status">SECURE</span>
+    </div>
+    <div class="panel-body comms-body">
+      <div class="comms-status">
+        <span>CONNECTION ESTABLISHED</span><span class="blink">_</span>
+      </div>
+      <a href="mailto:srusti.sain@email.com" class="comms-link">
+        <span class="comms-link-icon">@</span>
+        <span>srusti.sain@email.com</span>
+      </a>
+      <a href="https://linkedin.com/in/srustisain" class="comms-link" target="_blank">
+        <span class="comms-link-icon">in</span>
+        <span>linkedin.com/in/srustisain</span>
+      </a>
+      <a href="https://github.com/srustisain" class="comms-link" target="_blank">
+        <span class="comms-link-icon">&lt;/&gt;</span>
+        <span>github.com/srustisain</span>
+      </a>
+      <div class="comms-signal" id="commsSignal"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ===== UTILITIES =====
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// ===== CLOCK & UPTIME =====
+const startTime = Date.now();
+function updateClock() {
+  const now = new Date();
+  $('#clock').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+  const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+  const s = String(elapsed % 60).padStart(2, '0');
+  $('#uptime').textContent = `UPTIME ${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===== EEG WAVEFORM =====
+let eegOffset = 0;
+function drawEEG() {
+  eegOffset += 2;
+  const w = 1200;
+  const h = 40;
+  const mid = h / 2;
+
+  function genPath(freq, amp, phase) {
+    let d = `M 0 ${mid}`;
+    for (let x = 0; x <= w; x += 2) {
+      const y = mid + Math.sin((x + eegOffset + phase) * freq * 0.01) * amp
+        + Math.sin((x + eegOffset * 1.3 + phase) * freq * 0.023) * amp * 0.5
+        + Math.sin((x + eegOffset * 0.7 + phase) * freq * 0.047) * amp * 0.3;
+      d += ` L ${x} ${y}`;
+    }
+    return d;
+  }
+
+  $('#eegPath1').setAttribute('d', genPath(1.2, 10, 0));
+  $('#eegPath2').setAttribute('d', genPath(0.8, 6, 100));
+  $('#eegPath3').setAttribute('d', genPath(1.8, 4, 250));
+  requestAnimationFrame(drawEEG);
+}
+drawEEG();
+
+// ===== PARTICLE SYSTEM =====
+const pCanvas = $('#particleCanvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+
+function resizeParticles() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeParticles);
+resizeParticles();
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * pCanvas.width;
+    this.y = Math.random() * pCanvas.height;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = (Math.random() - 0.5) * 0.5;
+    this.size = Math.random() * 2 + 0.5;
+    this.life = Math.random() * 200 + 100;
+    this.maxLife = this.life;
+    const colors = ['0,240,255', '0,255,159', '255,184,0', '255,0,102'];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.life--;
+    if (this.life <= 0 || this.x < 0 || this.x > pCanvas.width || this.y < 0 || this.y > pCanvas.height) {
+      this.reset();
+    }
+  }
+  draw() {
+    const alpha = (this.life / this.maxLife) * 0.4;
+    pCtx.fillStyle = `rgba(${this.color},${alpha})`;
+    pCtx.beginPath();
+    pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    pCtx.fill();
+  }
+}
+
+for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+function animateParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        const alpha = (1 - dist / 120) * 0.08;
+        pCtx.strokeStyle = `rgba(0,240,255,${alpha})`;
+        pCtx.lineWidth = 0.5;
+        pCtx.beginPath();
+        pCtx.moveTo(particles[i].x, particles[i].y);
+        pCtx.lineTo(particles[j].x, particles[j].y);
+        pCtx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ===== HERO ABSTRACT ART =====
+const heroCanvas = $('#heroAbstract');
+const heroCtx = heroCanvas.getContext('2d');
+
+function resizeHero() {
+  const rect = heroCanvas.parentElement.getBoundingClientRect();
+  heroCanvas.width = rect.width * 0.45;
+  heroCanvas.height = rect.height;
+}
+resizeHero();
+window.addEventListener('resize', resizeHero);
+
+let heroTime = 0;
+function drawHeroAbstract() {
+  heroTime += 0.01;
+  const w = heroCanvas.width;
+  const h = heroCanvas.height;
+  heroCtx.clearRect(0, 0, w, h);
+
+  // Brain-like neural network
+  const nodes = [];
+  const layers = [4, 6, 8, 6, 4];
+  const layerSpacing = w / (layers.length + 1);
+
+  layers.forEach((count, li) => {
+    const x = layerSpacing * (li + 1);
+    const ySpacing = h / (count + 1);
+    for (let i = 0; i < count; i++) {
+      const y = ySpacing * (i + 1);
+      const pulse = Math.sin(heroTime * 2 + li * 0.5 + i * 0.3) * 0.5 + 0.5;
+      nodes.push({ x, y, layer: li, pulse });
+    }
+  });
+
+  // Draw connections
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (nodes[j].layer === nodes[i].layer + 1) {
+        const alpha = 0.06 + nodes[i].pulse * 0.08;
+        heroCtx.strokeStyle = `rgba(0, 240, 255, ${alpha})`;
+        heroCtx.lineWidth = 0.5;
+        heroCtx.beginPath();
+        heroCtx.moveTo(nodes[i].x, nodes[i].y);
+        heroCtx.lineTo(nodes[j].x, nodes[j].y);
+        heroCtx.stroke();
+      }
+    }
+  }
+
+  // Draw nodes
+  nodes.forEach(n => {
+    const r = 2 + n.pulse * 3;
+    const gradient = heroCtx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 3);
+    gradient.addColorStop(0, `rgba(0, 240, 255, ${0.3 + n.pulse * 0.4})`);
+    gradient.addColorStop(1, 'rgba(0, 240, 255, 0)');
+    heroCtx.fillStyle = gradient;
+    heroCtx.beginPath();
+    heroCtx.arc(n.x, n.y, r * 3, 0, Math.PI * 2);
+    heroCtx.fill();
+
+    heroCtx.fillStyle = `rgba(0, 240, 255, ${0.5 + n.pulse * 0.5})`;
+    heroCtx.beginPath();
+    heroCtx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    heroCtx.fill();
+  });
+
+  requestAnimationFrame(drawHeroAbstract);
+}
+drawHeroAbstract();
+
+// ===== COUNTER ANIMATION =====
+function animateCounter(el, target, suffix = '', duration = 2000) {
+  const start = performance.now();
+  const isFloat = String(target).includes('.');
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = isFloat ? (target * eased).toFixed(1) : Math.floor(target * eased);
+    el.textContent = val + suffix;
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+setTimeout(() => {
+  animateCounter($('#statProtocols'), 127);
+  animateCounter($('#statSamples'), 50000, '+', 2500);
+  animateCounter($('#statUptime'), 99.7, '%');
+}, 500);
+
+// ===== NEURAL MONITOR CANVAS =====
+const neuralCanvas = $('#neuralCanvas');
+const neuralCtx = neuralCanvas.getContext('2d');
+
+function resizeNeural() {
+  const rect = neuralCanvas.parentElement.getBoundingClientRect();
+  neuralCanvas.width = rect.width;
+  neuralCanvas.height = 140;
+}
+resizeNeural();
+window.addEventListener('resize', resizeNeural);
+
+const neuralChannels = [
+  { color: '#00F0FF', freq: 0.02, amp: 25, offset: 0, label: 'Alpha' },
+  { color: '#00FF9F', freq: 0.035, amp: 18, offset: 120, label: 'Beta' },
+  { color: '#FF0066', freq: 0.012, amp: 22, offset: 240, label: 'Theta' },
+];
+
+let neuralOffset = 0;
+function drawNeural() {
+  neuralOffset += 1.5;
+  const w = neuralCanvas.width;
+  const h = neuralCanvas.height;
+  neuralCtx.clearRect(0, 0, w, h);
+
+  // Grid
+  neuralCtx.strokeStyle = 'rgba(26, 34, 53, 0.5)';
+  neuralCtx.lineWidth = 0.5;
+  for (let y = 0; y < h; y += 20) {
+    neuralCtx.beginPath();
+    neuralCtx.moveTo(0, y);
+    neuralCtx.lineTo(w, y);
+    neuralCtx.stroke();
+  }
+  for (let x = 0; x < w; x += 40) {
+    neuralCtx.beginPath();
+    neuralCtx.moveTo(x, 0);
+    neuralCtx.lineTo(x, h);
+    neuralCtx.stroke();
+  }
+
+  neuralChannels.forEach((ch, ci) => {
+    const baseY = 25 + ci * 45;
+    neuralCtx.strokeStyle = ch.color;
+    neuralCtx.lineWidth = 1.5;
+    neuralCtx.beginPath();
+    for (let x = 0; x < w; x++) {
+      const y = baseY
+        + Math.sin((x + neuralOffset + ch.offset) * ch.freq) * ch.amp
+        + Math.sin((x + neuralOffset * 1.5 + ch.offset) * ch.freq * 2.3) * ch.amp * 0.3
+        + Math.sin((x + neuralOffset * 0.6 + ch.offset) * ch.freq * 4.7) * ch.amp * 0.1
+        + (Math.random() - 0.5) * 2;
+      if (x === 0) neuralCtx.moveTo(x, y);
+      else neuralCtx.lineTo(x, y);
+    }
+    neuralCtx.stroke();
+
+    // Glow
+    neuralCtx.save();
+    neuralCtx.globalAlpha = 0.15;
+    neuralCtx.filter = 'blur(4px)';
+    neuralCtx.stroke();
+    neuralCtx.restore();
+  });
+
+  requestAnimationFrame(drawNeural);
+}
+drawNeural();
+
+// ===== RADAR / SPIDER CHART =====
+const radarCanvas = $('#radarCanvas');
+const radarCtx = radarCanvas.getContext('2d');
+
+function resizeRadar() {
+  const rect = radarCanvas.parentElement.getBoundingClientRect();
+  radarCanvas.width = rect.width;
+  radarCanvas.height = 260;
+}
+resizeRadar();
+window.addEventListener('resize', resizeRadar);
+
+const radarSkills = [
+  { label: 'Python', value: 0.92 },
+  { label: 'Lab Automation', value: 0.95 },
+  { label: 'ML / AI', value: 0.82 },
+  { label: 'Neuroscience', value: 0.78 },
+  { label: 'Data Analysis', value: 0.88 },
+  { label: 'Method Dev', value: 0.93 },
+];
+
+let radarProgress = 0;
+function drawRadar() {
+  radarProgress = Math.min(radarProgress + 0.008, 1);
+  const w = radarCanvas.width;
+  const h = radarCanvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  const maxR = Math.min(w, h) / 2 - 30;
+  const n = radarSkills.length;
+  const angleStep = (Math.PI * 2) / n;
+
+  radarCtx.clearRect(0, 0, w, h);
+
+  // Grid rings
+  for (let r = 1; r <= 5; r++) {
+    const radius = (maxR / 5) * r;
+    radarCtx.strokeStyle = 'rgba(26, 34, 53, 0.6)';
+    radarCtx.lineWidth = 0.5;
+    radarCtx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const angle = angleStep * i - Math.PI / 2;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      if (i === 0) radarCtx.moveTo(x, y);
+      else radarCtx.lineTo(x, y);
+    }
+    radarCtx.closePath();
+    radarCtx.stroke();
+  }
+
+  // Axis lines
+  for (let i = 0; i < n; i++) {
+    const angle = angleStep * i - Math.PI / 2;
+    radarCtx.strokeStyle = 'rgba(26, 34, 53, 0.4)';
+    radarCtx.beginPath();
+    radarCtx.moveTo(cx, cy);
+    radarCtx.lineTo(cx + Math.cos(angle) * maxR, cy + Math.sin(angle) * maxR);
+    radarCtx.stroke();
+  }
+
+  // Data polygon
+  const eased = 1 - Math.pow(1 - radarProgress, 3);
+  const pulse = Math.sin(Date.now() * 0.002) * 0.02;
+
+  radarCtx.fillStyle = 'rgba(0, 240, 255, 0.1)';
+  radarCtx.strokeStyle = 'rgba(0, 240, 255, 0.8)';
+  radarCtx.lineWidth = 2;
+  radarCtx.beginPath();
+  radarSkills.forEach((skill, i) => {
+    const angle = angleStep * i - Math.PI / 2;
+    const r = maxR * skill.value * eased * (1 + pulse);
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) radarCtx.moveTo(x, y);
+    else radarCtx.lineTo(x, y);
+  });
+  radarCtx.closePath();
+  radarCtx.fill();
+  radarCtx.stroke();
+
+  // Glow
+  radarCtx.save();
+  radarCtx.globalAlpha = 0.2;
+  radarCtx.filter = 'blur(6px)';
+  radarCtx.stroke();
+  radarCtx.restore();
+
+  // Data points
+  radarSkills.forEach((skill, i) => {
+    const angle = angleStep * i - Math.PI / 2;
+    const r = maxR * skill.value * eased * (1 + pulse);
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+
+    radarCtx.fillStyle = '#00F0FF';
+    radarCtx.beginPath();
+    radarCtx.arc(x, y, 4, 0, Math.PI * 2);
+    radarCtx.fill();
+
+    // Glow
+    const grd = radarCtx.createRadialGradient(x, y, 0, x, y, 12);
+    grd.addColorStop(0, 'rgba(0, 240, 255, 0.4)');
+    grd.addColorStop(1, 'rgba(0, 240, 255, 0)');
+    radarCtx.fillStyle = grd;
+    radarCtx.beginPath();
+    radarCtx.arc(x, y, 12, 0, Math.PI * 2);
+    radarCtx.fill();
+
+    // Labels
+    const labelR = maxR + 18;
+    const lx = cx + Math.cos(angle) * labelR;
+    const ly = cy + Math.sin(angle) * labelR;
+    radarCtx.fillStyle = '#6B7A90';
+    radarCtx.font = '10px "JetBrains Mono"';
+    radarCtx.textAlign = 'center';
+    radarCtx.textBaseline = 'middle';
+    radarCtx.fillText(skill.label, lx, ly);
+  });
+
+  requestAnimationFrame(drawRadar);
+}
+drawRadar();
+
+// ===== 384-WELL PLATE HEATMAP =====
+const wellCanvas = $('#wellplateCanvas');
+const wellCtx = wellCanvas.getContext('2d');
+
+function resizeWellplate() {
+  const rect = wellCanvas.parentElement.getBoundingClientRect();
+  wellCanvas.width = rect.width;
+  wellCanvas.height = 260;
+}
+resizeWellplate();
+window.addEventListener('resize', resizeWellplate);
+
+const ROWS = 16;
+const COLS = 24;
+const wellData = Array.from({ length: ROWS }, () =>
+  Array.from({ length: COLS }, () => ({ value: 0, target: 0, processed: false }))
+);
+
+let wellProcessIdx = 0;
+let wellProcessTimer = 0;
+
+function getWellColor(val) {
+  if (val <= 0) return 'rgba(26, 34, 53, 0.6)';
+  if (val < 0.3) return `rgba(0, 240, 255, ${0.3 + val})`;
+  if (val < 0.6) return `rgba(0, 255, 159, ${0.3 + val * 0.7})`;
+  if (val < 0.85) return `rgba(255, 184, 0, ${0.4 + val * 0.5})`;
+  return `rgba(255, 0, 102, ${0.5 + val * 0.5})`;
+}
+
+function drawWellplate() {
+  wellProcessTimer++;
+  if (wellProcessTimer % 3 === 0 && wellProcessIdx < ROWS * COLS) {
+    const row = Math.floor(wellProcessIdx / COLS);
+    const col = wellProcessIdx % COLS;
+    wellData[row][col].target = 0.2 + Math.random() * 0.8;
+    wellData[row][col].processed = true;
+    wellProcessIdx++;
+    if (wellProcessIdx >= ROWS * COLS) {
+      // Reset cycle
+      setTimeout(() => {
+        wellProcessIdx = 0;
+        for (let r = 0; r < ROWS; r++)
+          for (let c = 0; c < COLS; c++) {
+            wellData[r][c].target = 0;
+            wellData[r][c].processed = false;
+          }
+      }, 3000);
+    }
+    $('#wellCount').textContent = `${wellProcessIdx}/384 processed`;
+    const remaining = Math.ceil((ROWS * COLS - wellProcessIdx) * 0.05);
+    const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+    const ss = String(remaining % 60).padStart(2, '0');
+    $('#wellTime').textContent = `ETA: ${mm}:${ss}`;
+  }
+
+  // Lerp values
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++) {
+      wellData[r][c].value += (wellData[r][c].target - wellData[r][c].value) * 0.08;
+    }
+
+  const w = wellCanvas.width;
+  const h = wellCanvas.height;
+  wellCtx.clearRect(0, 0, w, h);
+
+  const padX = 16;
+  const padY = 8;
+  const wellW = (w - padX * 2) / COLS;
+  const wellH = (h - padY * 2) / ROWS;
+  const wellR = Math.min(wellW, wellH) * 0.38;
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cx = padX + c * wellW + wellW / 2;
+      const cy = padY + r * wellH + wellH / 2;
+      const val = wellData[r][c].value;
+
+      wellCtx.fillStyle = getWellColor(val);
+      wellCtx.beginPath();
+      wellCtx.arc(cx, cy, wellR, 0, Math.PI * 2);
+      wellCtx.fill();
+
+      // Border
+      wellCtx.strokeStyle = 'rgba(26, 34, 53, 0.3)';
+      wellCtx.lineWidth = 0.5;
+      wellCtx.stroke();
+
+      // Processing glow
+      if (wellData[r][c].processed && val > 0.5) {
+        const glow = wellCtx.createRadialGradient(cx, cy, 0, cx, cy, wellR * 2);
+        glow.addColorStop(0, `rgba(0, 240, 255, ${val * 0.15})`);
+        glow.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        wellCtx.fillStyle = glow;
+        wellCtx.beginPath();
+        wellCtx.arc(cx, cy, wellR * 2, 0, Math.PI * 2);
+        wellCtx.fill();
+      }
+    }
+  }
+
+  requestAnimationFrame(drawWellplate);
+}
+drawWellplate();
+
+// ===== ML TRAINING CURVES =====
+const mlCanvas = $('#mlCanvas');
+const mlCtx = mlCanvas.getContext('2d');
+
+function resizeMl() {
+  const rect = mlCanvas.parentElement.getBoundingClientRect();
+  mlCanvas.width = rect.width;
+  mlCanvas.height = 200;
+}
+resizeMl();
+window.addEventListener('resize', resizeMl);
+
+let mlEpoch = 0;
+const mlLossData = [];
+const mlAccData = [];
+const ML_MAX_EPOCHS = 100;
+
+function generateMLData() {
+  if (mlEpoch >= ML_MAX_EPOCHS) {
+    mlEpoch = 0;
+    mlLossData.length = 0;
+    mlAccData.length = 0;
+  }
+
+  mlEpoch++;
+  const t = mlEpoch / ML_MAX_EPOCHS;
+
+  // Loss curve: starts high, drops with noise
+  const loss = 2.5 * Math.exp(-3 * t) + 0.05 + (Math.random() - 0.5) * 0.1 * (1 - t);
+  mlLossData.push(Math.max(0.01, loss));
+
+  // Accuracy curve: starts low, rises
+  const acc = 0.98 * (1 - Math.exp(-4 * t)) + (Math.random() - 0.5) * 0.03 * (1 - t * 0.5);
+  mlAccData.push(Math.min(0.99, Math.max(0, acc)));
+
+  $('#epochNum').textContent = mlEpoch;
+  $('#mlAccuracy').textContent = (mlAccData[mlAccData.length - 1] * 100).toFixed(1) + '%';
+  $('#mlLoss').textContent = mlLossData[mlLossData.length - 1].toFixed(3);
+  $('#mlF1').textContent = (mlAccData[mlAccData.length - 1] * 0.97).toFixed(2);
+}
+
+function drawML() {
+  const w = mlCanvas.width;
+  const h = mlCanvas.height;
+  mlCtx.clearRect(0, 0, w, h);
+
+  // Grid
+  mlCtx.strokeStyle = 'rgba(26, 34, 53, 0.5)';
+  mlCtx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = (h / 4) * i;
+    mlCtx.beginPath();
+    mlCtx.moveTo(0, y);
+    mlCtx.lineTo(w, y);
+    mlCtx.stroke();
+  }
+
+  if (mlLossData.length < 2) return;
+
+  // Loss curve
+  const lossMax = 2.8;
+  mlCtx.strokeStyle = '#FFB800';
+  mlCtx.lineWidth = 2;
+  mlCtx.beginPath();
+  mlLossData.forEach((v, i) => {
+    const x = (i / ML_MAX_EPOCHS) * w;
+    const y = h - (v / lossMax) * h;
+    if (i === 0) mlCtx.moveTo(x, y);
+    else mlCtx.lineTo(x, y);
+  });
+  mlCtx.stroke();
+
+  // Loss glow
+  mlCtx.save();
+  mlCtx.globalAlpha = 0.2;
+  mlCtx.filter = 'blur(4px)';
+  mlCtx.stroke();
+  mlCtx.restore();
+
+  // Accuracy curve
+  mlCtx.strokeStyle = '#00FF9F';
+  mlCtx.lineWidth = 2;
+  mlCtx.beginPath();
+  mlAccData.forEach((v, i) => {
+    const x = (i / ML_MAX_EPOCHS) * w;
+    const y = h - v * h;
+    if (i === 0) mlCtx.moveTo(x, y);
+    else mlCtx.lineTo(x, y);
+  });
+  mlCtx.stroke();
+
+  // Acc glow
+  mlCtx.save();
+  mlCtx.globalAlpha = 0.2;
+  mlCtx.filter = 'blur(4px)';
+  mlCtx.stroke();
+  mlCtx.restore();
+
+  // Legend
+  mlCtx.font = '10px "JetBrains Mono"';
+  mlCtx.fillStyle = '#FFB800';
+  mlCtx.fillText('LOSS', w - 80, 16);
+  mlCtx.fillStyle = '#00FF9F';
+  mlCtx.fillText('ACC', w - 40, 16);
+}
+
+setInterval(() => { generateMLData(); drawML(); }, 200);
+
+// ===== LAB DECK / PIPETTE ANIMATION =====
+const labCanvas = $('#labCanvas');
+const labCtx = labCanvas.getContext('2d');
+
+function resizeLab() {
+  const rect = labCanvas.parentElement.getBoundingClientRect();
+  labCanvas.width = rect.width;
+  labCanvas.height = 280;
+}
+resizeLab();
+window.addEventListener('resize', resizeLab);
+
+// Deck layout
+const deckItems = [
+  { label: 'TIP RACK 1', x: 0.02, y: 0.15, w: 0.14, h: 0.35, color: '#1a2235', borderColor: '#00F0FF44' },
+  { label: 'TIP RACK 2', x: 0.02, y: 0.55, w: 0.14, h: 0.35, color: '#1a2235', borderColor: '#00F0FF44' },
+  { label: 'SOURCE PLATE', x: 0.20, y: 0.15, w: 0.22, h: 0.35, color: '#1a2235', borderColor: '#00FF9F44' },
+  { label: 'DEST PLATE', x: 0.20, y: 0.55, w: 0.22, h: 0.35, color: '#1a2235', borderColor: '#FFB80044' },
+  { label: 'REAGENT TROUGH', x: 0.46, y: 0.15, w: 0.22, h: 0.75, color: '#1a2235', borderColor: '#FF006644' },
+  { label: 'WASTE', x: 0.72, y: 0.55, w: 0.14, h: 0.35, color: '#1a2235', borderColor: '#FF006644' },
+  { label: 'HEATER/SHAKER', x: 0.72, y: 0.15, w: 0.26, h: 0.35, color: '#1a2235', borderColor: '#FFB80044' },
+];
+
+// Pipette animation state
+const pipette = {
+  x: 0, y: 0, targetX: 0, targetY: 0,
+  state: 'moving', // moving, aspirating, dispensing
+  step: 0,
+  timer: 0,
+  tipLoaded: false,
+  liquidLevel: 0,
+};
+
+// Steps: get tip -> aspirate from source -> dispense to dest -> waste tip -> repeat
+const pipetteSteps = [
+  { target: 0, desc: 'Loading tips', duration: 40 },
+  { target: 2, desc: 'Aspirating', duration: 50 },
+  { target: 3, desc: 'Dispensing', duration: 50 },
+  { target: 5, desc: 'Ejecting tip', duration: 30 },
+];
+
+function getDeckCenter(idx) {
+  const item = deckItems[idx];
+  return {
+    x: (item.x + item.w / 2),
+    y: (item.y + item.h / 2)
+  };
+}
+
+let labTime = 0;
+function drawLab() {
+  labTime++;
+  const w = labCanvas.width;
+  const h = labCanvas.height;
+  labCtx.clearRect(0, 0, w, h);
+
+  // Deck background
+  labCtx.fillStyle = '#060c18';
+  labCtx.fillRect(0, 0, w, h);
+
+  // Draw grid
+  labCtx.strokeStyle = 'rgba(26, 34, 53, 0.3)';
+  labCtx.lineWidth = 0.5;
+  for (let x = 0; x < w; x += 20) {
+    labCtx.beginPath(); labCtx.moveTo(x, 0); labCtx.lineTo(x, h); labCtx.stroke();
+  }
+  for (let y = 0; y < h; y += 20) {
+    labCtx.beginPath(); labCtx.moveTo(0, y); labCtx.lineTo(w, y); labCtx.stroke();
+  }
+
+  // Draw deck items
+  deckItems.forEach(item => {
+    const rx = item.x * w;
+    const ry = item.y * h;
+    const rw = item.w * w;
+    const rh = item.h * h;
+
+    labCtx.fillStyle = item.color;
+    labCtx.strokeStyle = item.borderColor;
+    labCtx.lineWidth = 1;
+    labCtx.fillRect(rx, ry, rw, rh);
+    labCtx.strokeRect(rx, ry, rw, rh);
+
+    // Label
+    labCtx.fillStyle = '#3A4A60';
+    labCtx.font = '9px "JetBrains Mono"';
+    labCtx.textAlign = 'center';
+    labCtx.fillText(item.label, rx + rw / 2, ry + rh / 2 + 3);
+  });
+
+  // Mini wells in source and dest plates
+  [2, 3].forEach(idx => {
+    const item = deckItems[idx];
+    const rx = item.x * w;
+    const ry = item.y * h;
+    const rw = item.w * w;
+    const rh = item.h * h;
+    const wellCols = 12;
+    const wellRows = 8;
+    const ww = rw / (wellCols + 1);
+    const wh = rh / (wellRows + 1);
+    const wr = Math.min(ww, wh) * 0.3;
+
+    for (let r = 0; r < wellRows; r++) {
+      for (let c = 0; c < wellCols; c++) {
+        const cx = rx + ww * (c + 1);
+        const cy = ry + wh * (r + 1);
+        const filled = idx === 2
+          ? Math.random() > 0.3
+          : (r * wellCols + c) < (labTime / 8) % (wellRows * wellCols);
+
+        labCtx.fillStyle = filled
+          ? (idx === 2 ? 'rgba(0, 255, 159, 0.4)' : 'rgba(0, 240, 255, 0.4)')
+          : 'rgba(26, 34, 53, 0.4)';
+        labCtx.beginPath();
+        labCtx.arc(cx, cy, wr, 0, Math.PI * 2);
+        labCtx.fill();
+      }
+    }
+  });
+
+  // Pipette movement
+  const currentStep = pipetteSteps[pipette.step % pipetteSteps.length];
+  const target = getDeckCenter(currentStep.target);
+
+  pipette.targetX = target.x * w;
+  pipette.targetY = target.y * h;
+
+  pipette.x += (pipette.targetX - pipette.x) * 0.06;
+  pipette.y += (pipette.targetY - pipette.y) * 0.06;
+
+  pipette.timer++;
+  if (pipette.timer > currentStep.duration) {
+    pipette.timer = 0;
+    pipette.step++;
+  }
+
+  // Draw pipette
+  const px = pipette.x;
+  const py = pipette.y - 30;
+
+  // Arm
+  labCtx.strokeStyle = '#4A5A70';
+  labCtx.lineWidth = 3;
+  labCtx.beginPath();
+  labCtx.moveTo(px, 0);
+  labCtx.lineTo(px, py);
+  labCtx.stroke();
+
+  // Pipette head
+  labCtx.fillStyle = '#2A3A50';
+  labCtx.fillRect(px - 12, py, 24, 30);
+  labCtx.strokeStyle = '#00F0FF66';
+  labCtx.lineWidth = 1;
+  labCtx.strokeRect(px - 12, py, 24, 30);
+
+  // Multi-channel tips
+  for (let i = -3; i <= 3; i++) {
+    const tipX = px + i * 3;
+    labCtx.strokeStyle = '#6B7A90';
+    labCtx.lineWidth = 1.5;
+    labCtx.beginPath();
+    labCtx.moveTo(tipX, py + 30);
+    labCtx.lineTo(tipX, py + 45);
+    labCtx.stroke();
+
+    // Tip end
+    labCtx.fillStyle = '#4A5A70';
+    labCtx.beginPath();
+    labCtx.moveTo(tipX - 1.5, py + 45);
+    labCtx.lineTo(tipX + 1.5, py + 45);
+    labCtx.lineTo(tipX, py + 52);
+    labCtx.closePath();
+    labCtx.fill();
+
+    // Liquid drop effect during dispensing
+    if (pipette.step % pipetteSteps.length === 2 && pipette.timer > 10) {
+      const dropY = py + 52 + ((pipette.timer - 10) % 20) * 1.5;
+      if (dropY < pipette.targetY) {
+        labCtx.fillStyle = 'rgba(0, 240, 255, 0.6)';
+        labCtx.beginPath();
+        labCtx.arc(tipX, dropY, 1.5, 0, Math.PI * 2);
+        labCtx.fill();
+      }
+    }
+  }
+
+  // Active indicator
+  const pulseAlpha = 0.3 + Math.sin(labTime * 0.1) * 0.2;
+  const indicatorGlow = labCtx.createRadialGradient(px, py + 15, 0, px, py + 15, 40);
+  indicatorGlow.addColorStop(0, `rgba(0, 240, 255, ${pulseAlpha})`);
+  indicatorGlow.addColorStop(1, 'rgba(0, 240, 255, 0)');
+  labCtx.fillStyle = indicatorGlow;
+  labCtx.beginPath();
+  labCtx.arc(px, py + 15, 40, 0, Math.PI * 2);
+  labCtx.fill();
+
+  // Status text
+  labCtx.fillStyle = '#00F0FF';
+  labCtx.font = '10px "JetBrains Mono"';
+  labCtx.textAlign = 'left';
+  labCtx.fillText(`> ${currentStep.desc}...`, 10, h - 10);
+
+  requestAnimationFrame(drawLab);
+}
+drawLab();
+
+// ===== MISSION LOG =====
+const logData = [
+  { ts: '2024.01', type: 'edu', msg: 'B.S. Biomedical Engineering // University Completed' },
+  { ts: '2022.06', type: 'exp', msg: 'Lab Automation Intern // First Hamilton STAR method deployed' },
+  { ts: '2023.01', type: 'exp', msg: 'Lab Automation Engineer I // Full-time role started' },
+  { ts: '2023.03', type: 'proj', msg: 'Automated NGS library prep pipeline // 384-well format' },
+  { ts: '2023.06', type: 'cert', msg: 'Hamilton Advanced Programming Certification' },
+  { ts: '2023.09', type: 'proj', msg: 'Neural signal classifier // PyTorch CNN // 94% accuracy' },
+  { ts: '2023.12', type: 'exp', msg: 'Beckman Biomek integration // Multi-platform orchestration' },
+  { ts: '2024.02', type: 'proj', msg: 'LLM protocol generator // Natural language to automation' },
+  { ts: '2024.04', type: 'cert', msg: 'AWS Machine Learning Specialty' },
+  { ts: '2024.06', type: 'exp', msg: 'Lab Automation Engineer II // Promoted' },
+  { ts: '2024.08', type: 'proj', msg: 'Opentrons open-source protocol library // Published' },
+  { ts: '2024.10', type: 'proj', msg: 'Multi-platform lab orchestrator API // v1.0 deployed' },
+  { ts: '2024.12', type: 'exp', msg: 'AI-driven anomaly detection // Lab QC automation' },
+  { ts: '2025.02', type: 'proj', msg: 'Brain-computer interface experiment // EEG data pipeline' },
+];
+
+const logContainer = $('#logEntries');
+let logIdx = 0;
+
+function addLogEntry() {
+  if (logIdx >= logData.length) return;
+  const entry = logData[logIdx];
+  const el = document.createElement('div');
+  el.className = 'log-entry';
+  el.style.animationDelay = `${logIdx * 0.05}s`;
+  el.innerHTML = `
+    <span class="log-ts">${entry.ts}</span>
+    <span class="log-type ${entry.type}">${entry.type.toUpperCase()}</span>
+    <span class="log-msg">${entry.msg}</span>
+  `;
+  logContainer.appendChild(el);
+  logIdx++;
+}
+
+// Add entries with stagger
+let logTimer = setInterval(() => {
+  addLogEntry();
+  if (logIdx >= logData.length) clearInterval(logTimer);
+}, 300);
+
+// ===== DATA FEED =====
+const feedStream = $('#feedStream');
+const feedMessages = [
+  { msg: 'Pipette calibration check... <span class="ok">PASSED</span>', type: 'ok' },
+  { msg: 'Plate reader OD600 scan: <span class="val">avg 0.847</span>', type: 'val' },
+  { msg: 'Tip rack 1: <span class="val">72/96</span> tips remaining', type: 'val' },
+  { msg: 'Temperature: <span class="val">37.2C</span> // Target: 37.0C', type: 'val' },
+  { msg: 'ML model inference: <span class="val">12ms</span> latency', type: 'val' },
+  { msg: 'Sample barcode scan: <span class="ok">VERIFIED</span>', type: 'ok' },
+  { msg: 'Reagent volume: <span class="warn">LOW</span> // Trough 3', type: 'warn' },
+  { msg: 'Protocol step 14/28: <span class="ok">COMPLETE</span>', type: 'ok' },
+  { msg: 'Shaker RPM: <span class="val">1200</span> // Duration: 30s', type: 'val' },
+  { msg: 'QC checkpoint: <span class="ok">CV < 5%</span>', type: 'ok' },
+  { msg: 'Waste container: <span class="val">42%</span> capacity', type: 'val' },
+  { msg: 'Neural net prediction: <span class="val">class_3 (0.97)</span>', type: 'val' },
+  { msg: 'Deck collision check: <span class="ok">CLEAR</span>', type: 'ok' },
+  { msg: 'Liquid level detect: <span class="val">450uL</span>', type: 'val' },
+  { msg: 'System heartbeat: <span class="ok">OK</span>', type: 'ok' },
+];
+
+let feedIdx = 0;
+function addFeedLine() {
+  const msg = feedMessages[feedIdx % feedMessages.length];
+  const now = new Date();
+  const ts = now.toLocaleTimeString('en-US', { hour12: false });
+  const line = document.createElement('div');
+  line.className = 'feed-line';
+  line.innerHTML = `<span class="ts">[${ts}]</span> ${msg.msg}`;
+  feedStream.insertBefore(line, feedStream.firstChild);
+
+  // Keep max 20 lines
+  while (feedStream.children.length > 20) {
+    feedStream.removeChild(feedStream.lastChild);
+  }
+
+  feedIdx++;
+}
+
+setInterval(addFeedLine, 2000);
+addFeedLine();
+
+// ===== PROJECT PROGRESS BARS =====
+setTimeout(() => {
+  $$('.project-progress-fill').forEach(bar => {
+    bar.style.width = bar.dataset.target + '%';
+  });
+}, 800);
+
+// ===== COMMS SIGNAL BARS =====
+const commsSignal = $('#commsSignal');
+for (let i = 0; i < 30; i++) {
+  const bar = document.createElement('div');
+  bar.className = 'comms-signal-bar';
+  bar.style.left = (i * 8) + 'px';
+  bar.style.height = (10 + Math.random() * 30) + 'px';
+  bar.style.animationDelay = (Math.random() * 2) + 's';
+  commsSignal.appendChild(bar);
+}
+
+// ===== RESIZE HANDLERS =====
+window.addEventListener('resize', () => {
+  resizeHero();
+  resizeNeural();
+  resizeRadar();
+  resizeWellplate();
+  resizeMl();
+  resizeLab();
+});
+</script>
+</body>
+</html>

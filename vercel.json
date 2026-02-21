@@ -1,0 +1,26 @@
+{
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "framework": null,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/pipeline", "destination": "/design-1-pipeline.html" },
+    { "source": "/wellplate", "destination": "/design-2-wellplate.html" },
+    { "source": "/labos", "destination": "/design-3-labos.html" },
+    { "source": "/deck", "destination": "/design-4-deck.html" },
+    { "source": "/neurallab", "destination": "/design-5-neurallab.html" },
+    { "source": "/aiprotocol", "destination": "/design-6-aiprotocol.html" },
+    { "source": "/scanner", "destination": "/design-7-scanner.html" },
+    { "source": "/commandcenter", "destination": "/design-8-commandcenter.html" }
+  ]
+}

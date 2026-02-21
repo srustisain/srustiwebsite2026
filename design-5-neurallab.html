@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Srusti Sain — Lab Automation Engineer | AI Enthusiast | Neuroscience Explorer">
+  <title>Srusti Sain | Neural Network Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #080B16;
+      --bg-card: rgba(8, 11, 22, 0.85);
+      --blue: #00B4D8;
+      --blue-dim: rgba(0, 180, 216, 0.15);
+      --blue-glow: rgba(0, 180, 216, 0.5);
+      --green: #39FF14;
+      --green-dim: rgba(57, 255, 20, 0.12);
+      --green-glow: rgba(57, 255, 20, 0.5);
+      --amber: #FFB627;
+      --amber-dim: rgba(255, 182, 39, 0.12);
+      --amber-glow: rgba(255, 182, 39, 0.4);
+      --violet: #7B2FBE;
+      --violet-dim: rgba(123, 47, 190, 0.15);
+      --violet-glow: rgba(123, 47, 190, 0.5);
+      --text: #E2E8F0;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border: rgba(0, 180, 216, 0.1);
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+      cursor: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .neural-bg-canvas, .cursor-glow, .pipette-cursor { display: none !important; }
+      body { cursor: auto; }
+    }
+
+    /* ===== CUSTOM CURSOR ===== */
+    .cursor-glow {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 180, 216, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s;
+    }
+
+    .pipette-cursor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-4px, -2px);
+      transition: transform 0.1s ease-out;
+    }
+
+    .pipette-cursor svg {
+      width: 28px;
+      height: 40px;
+      filter: drop-shadow(0 0 6px var(--blue-glow));
+    }
+
+    /* ===== NEURAL BACKGROUND CANVAS ===== */
+    .neural-bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ===== NAVIGATION ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(12px);
+      background: rgba(8, 11, 22, 0.7);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.3s;
+    }
+
+    .nav-logo {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--blue);
+      text-shadow: 0 0 20px var(--blue-glow);
+      letter-spacing: 1px;
+    }
+
+    .nav-logo .blink {
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 4px;
+      transition: color 0.3s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue-glow);
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--blue); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .nav-burger span {
+      width: 24px;
+      height: 2px;
+      background: var(--blue);
+      transition: 0.3s;
+    }
+
+    /* ===== SECTIONS COMMON ===== */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 3rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .section-title .glow-text {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--violet));
+      margin: 1rem auto 0;
+      border-radius: 2px;
+      box-shadow: 0 0 12px var(--blue-glow);
+    }
+
+    /* Zoom-in on scroll */
+    .zoom-in {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .zoom-in.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-visual {
+      position: relative;
+      width: 700px;
+      height: 400px;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Brain SVG - left hemisphere */
+    .hero-brain {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 350px;
+      height: 400px;
+    }
+
+    /* Deck SVG - right hemisphere */
+    .hero-deck {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 350px;
+      height: 400px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-heading);
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--blue) 0%, #fff 50%, var(--violet) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      animation: heroReveal 1.2s ease forwards;
+    }
+
+    @keyframes heroReveal {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      animation: heroReveal 1.2s ease 0.3s both;
+    }
+
+    .hero-subtitle .highlight-blue { color: var(--blue); text-shadow: 0 0 15px var(--blue-glow); }
+    .hero-subtitle .highlight-green { color: var(--green); text-shadow: 0 0 15px var(--green-glow); }
+    .hero-subtitle .highlight-violet { color: var(--violet); text-shadow: 0 0 15px var(--violet-glow); }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 2rem;
+      background: transparent;
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-decoration: none;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+      animation: heroReveal 1.2s ease 0.6s both;
+    }
+
+    .hero-cta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 180, 216, 0.15), transparent);
+      transition: left 0.5s;
+    }
+
+    .hero-cta:hover::before { left: 100%; }
+    .hero-cta:hover {
+      box-shadow: 0 0 25px var(--blue-glow), inset 0 0 25px var(--blue-dim);
+      text-shadow: 0 0 10px var(--blue-glow);
+    }
+
+    /* ===== WELLPLATE IN HERO ===== */
+    .wellplate-container {
+      position: absolute;
+      right: 20px;
+      top: 50px;
+      width: 310px;
+      height: 210px;
+    }
+
+    .wellplate {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 2px;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      background: rgba(0, 180, 216, 0.03);
+      border: 1px solid rgba(0, 180, 216, 0.15);
+      border-radius: 6px;
+    }
+
+    .well {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(0, 180, 216, 0.04);
+      border: 1px solid rgba(0, 180, 216, 0.1);
+      transition: all 0.4s ease;
+    }
+
+    .well.fired {
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue-glow), 0 0 20px var(--blue-dim);
+      border-color: var(--blue);
+    }
+
+    .well.fired-green {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green-glow), 0 0 20px var(--green-dim);
+      border-color: var(--green);
+    }
+
+    .well.fired-violet {
+      background: var(--violet);
+      box-shadow: 0 0 8px var(--violet-glow), 0 0 20px var(--violet-dim);
+      border-color: var(--violet);
+    }
+
+    .well.fired-amber {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber-glow), 0 0 20px var(--amber-dim);
+      border-color: var(--amber);
+    }
+
+    /* ===== ANIMATED PIPETTES ===== */
+    .pipette-anim {
+      position: absolute;
+      z-index: 5;
+      animation: pipetteMove 8s ease-in-out infinite;
+    }
+
+    .pipette-anim svg {
+      filter: drop-shadow(0 0 10px var(--blue-glow));
+    }
+
+    .pipette-anim .droplet {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 8px;
+      background: var(--blue);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      opacity: 0;
+      animation: dropletFall 2s ease-in infinite;
+      box-shadow: 0 0 10px var(--blue-glow);
+    }
+
+    @keyframes dropletFall {
+      0% { opacity: 0; transform: translateX(-50%) translateY(0) scale(0.5); }
+      20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(80px) scale(0.3); }
+    }
+
+    @keyframes pipetteMove {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(60px, -10px); }
+      50% { transform: translate(120px, 5px); }
+      75% { transform: translate(60px, -5px); }
+    }
+
+    .pipette-anim:nth-child(2) {
+      animation-delay: -3s;
+      animation-duration: 10s;
+    }
+
+    .pipette-anim:nth-child(2) .droplet {
+      animation-delay: 0.5s;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green-glow);
+    }
+
+    /* ===== BRAIN NEURAL PATHWAYS SVG ===== */
+    .neural-path {
+      stroke-dasharray: 500;
+      stroke-dashoffset: 500;
+      animation: drawPath 3s ease forwards;
+    }
+
+    .neural-path:nth-child(2) { animation-delay: 0.3s; }
+    .neural-path:nth-child(3) { animation-delay: 0.6s; }
+    .neural-path:nth-child(4) { animation-delay: 0.9s; }
+    .neural-path:nth-child(5) { animation-delay: 1.2s; }
+
+    @keyframes drawPath {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .neural-node {
+      animation: nodePulse 2s ease-in-out infinite;
+    }
+
+    .neural-node:nth-child(even) { animation-delay: 0.5s; }
+    .neural-node:nth-child(3n) { animation-delay: 1s; }
+
+    @keyframes nodePulse {
+      0%, 100% { r: 4; opacity: 0.6; }
+      50% { r: 6; opacity: 1; }
+    }
+
+    /* Synapse flow particles */
+    .synapse-particle {
+      animation: synapseFlow 2s linear infinite;
+    }
+
+    @keyframes synapseFlow {
+      0% { offset-distance: 0%; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { offset-distance: 100%; opacity: 0; }
+    }
+
+    /* ===== ABOUT SECTION ===== */
+    .about-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .about-text p {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    .about-text .accent { color: var(--blue); font-weight: 500; }
+
+    .about-neural-deco {
+      position: relative;
+      width: 100%;
+      height: 350px;
+    }
+
+    .about-neural-deco svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ===== SKILLS SECTION ===== */
+    .skills-clusters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .skill-cluster {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .skill-cluster::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, transparent, var(--blue-dim), transparent, transparent);
+      animation: clusterRotate 6s linear infinite;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .skill-cluster:hover::before { opacity: 1; }
+
+    @keyframes clusterRotate {
+      to { transform: rotate(360deg); }
+    }
+
+    .skill-cluster::after {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      background: var(--bg-card);
+      border-radius: 11px;
+      z-index: 0;
+    }
+
+    .skill-cluster > * { position: relative; z-index: 1; }
+
+    .skill-cluster:hover {
+      border-color: var(--blue);
+      box-shadow: 0 0 30px var(--blue-dim);
+      transform: translateY(-4px);
+    }
+
+    .cluster-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 1rem;
+      position: relative;
+    }
+
+    .cluster-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .cluster-title {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      color: var(--blue);
+      text-shadow: 0 0 15px var(--blue-dim);
+    }
+
+    .skill-cluster:nth-child(2) .cluster-title { color: var(--violet); text-shadow: 0 0 15px var(--violet-dim); }
+    .skill-cluster:nth-child(3) .cluster-title { color: var(--green); text-shadow: 0 0 15px var(--green-dim); }
+
+    .skill-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .skill-node {
+      padding: 0.35rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      border-radius: 20px;
+      background: var(--blue-dim);
+      color: var(--blue);
+      border: 1px solid rgba(0, 180, 216, 0.2);
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .skill-node:hover {
+      background: rgba(0, 180, 216, 0.25);
+      box-shadow: 0 0 15px var(--blue-dim);
+      transform: scale(1.05);
+    }
+
+    .skill-cluster:nth-child(2) .skill-node {
+      background: var(--violet-dim);
+      color: var(--violet);
+      border-color: rgba(123, 47, 190, 0.2);
+    }
+    .skill-cluster:nth-child(2) .skill-node:hover {
+      background: rgba(123, 47, 190, 0.25);
+      box-shadow: 0 0 15px var(--violet-dim);
+    }
+
+    .skill-cluster:nth-child(3) .skill-node {
+      background: var(--green-dim);
+      color: var(--green);
+      border-color: rgba(57, 255, 20, 0.2);
+    }
+    .skill-cluster:nth-child(3) .skill-node:hover {
+      background: rgba(57, 255, 20, 0.25);
+      box-shadow: 0 0 15px var(--green-dim);
+    }
+
+    /* Node connection lines */
+    .cluster-connections {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== PROJECTS SECTION ===== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-neuron {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.8rem;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .project-neuron::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--violet), var(--green));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s;
+    }
+
+    .project-neuron:hover::before { transform: scaleX(1); }
+
+    .project-neuron:hover {
+      border-color: var(--blue);
+      box-shadow: 0 0 40px var(--blue-dim), 0 8px 32px rgba(0, 0, 0, 0.3);
+      transform: translateY(-6px);
+    }
+
+    .project-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .project-node-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .project-node-icon::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid;
+      opacity: 0;
+      animation: nodeRing 2s ease-in-out infinite;
+    }
+
+    @keyframes nodeRing {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.15); }
+    }
+
+    .project-node-icon.blue { background: var(--blue-dim); color: var(--blue); }
+    .project-node-icon.blue::after { border-color: var(--blue); }
+    .project-node-icon.violet { background: var(--violet-dim); color: var(--violet); }
+    .project-node-icon.violet::after { border-color: var(--violet); }
+    .project-node-icon.green { background: var(--green-dim); color: var(--green); }
+    .project-node-icon.green::after { border-color: var(--green); }
+    .project-node-icon.amber { background: var(--amber-dim); color: var(--amber); }
+    .project-node-icon.amber::after { border-color: var(--amber); }
+
+    .project-title {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .project-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .project-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      background: rgba(0, 180, 216, 0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(0, 180, 216, 0.1);
+    }
+
+    .project-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), padding 0.5s;
+      padding-top: 0;
+    }
+
+    .project-neuron.expanded .project-detail {
+      max-height: 200px;
+      padding-top: 1rem;
+    }
+
+    .project-detail p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      line-height: 1.7;
+    }
+
+    /* ===== EXPERIENCE TIMELINE ===== */
+    .timeline {
+      position: relative;
+      padding-left: 3rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--blue), var(--violet), var(--green), var(--amber));
+      box-shadow: 0 0 10px var(--blue-dim);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2.5rem;
+      padding: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.4s;
+    }
+
+    .timeline-item:hover {
+      border-color: var(--blue);
+      box-shadow: 0 0 25px var(--blue-dim);
+      transform: translateX(8px);
+    }
+
+    .timeline-node {
+      position: absolute;
+      left: -3rem;
+      top: 1.5rem;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 12px var(--blue-glow);
+      z-index: 2;
+    }
+
+    .timeline-item:nth-child(2) .timeline-node { background: var(--violet); box-shadow: 0 0 12px var(--violet-glow); }
+    .timeline-item:nth-child(3) .timeline-node { background: var(--green); box-shadow: 0 0 12px var(--green-glow); }
+
+    /* Data flow particles along timeline */
+    .timeline-flow {
+      position: absolute;
+      left: 12px;
+      top: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue-glow);
+      animation: flowDown 4s linear infinite;
+      z-index: 3;
+    }
+
+    @keyframes flowDown {
+      0% { top: 0; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .timeline-date {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--blue);
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-role {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .timeline-company {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .timeline-desc {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    .timeline-desc li {
+      list-style: none;
+      padding-left: 1.2rem;
+      position: relative;
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-desc li::before {
+      content: '>';
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-family: var(--font-mono);
+    }
+
+    /* ===== CONTACT SECTION ===== */
+    .contact-container {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .contact-status {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--green);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green-glow);
+      animation: statusPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .contact-desc {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    .contact-links {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--bg-card);
+      transition: all 0.3s;
+    }
+
+    .contact-link:hover {
+      border-color: var(--blue);
+      box-shadow: 0 0 20px var(--blue-dim);
+      transform: translateY(-3px);
+      color: var(--blue);
+    }
+
+    .contact-link svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Neural link animation */
+    .neural-link-anim {
+      margin-top: 3rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .neural-link-anim .typing {
+      display: inline;
+      border-right: 2px solid var(--blue);
+      animation: cursorBlink 0.8s step-end infinite;
+      padding-right: 2px;
+    }
+
+    @keyframes cursorBlink {
+      50% { border-color: transparent; }
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== SVG NEURAL SECTION CONNECTORS ===== */
+    .section-connector {
+      position: relative;
+      z-index: 1;
+      height: 100px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: visible;
+    }
+
+    .connector-path {
+      fill: none;
+      stroke: url(#connectorGradient);
+      stroke-width: 1.5;
+      stroke-dasharray: 8 4;
+      opacity: 0.4;
+    }
+
+    .connector-particle {
+      fill: var(--blue);
+      filter: url(#glow);
+    }
+
+    /* ===== 96-WELL PLATE ANIMATION ===== */
+    .wellplate-section {
+      display: flex;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+
+    .wellplate-hero {
+      display: grid;
+      grid-template-columns: repeat(12, 20px);
+      grid-template-rows: repeat(8, 20px);
+      gap: 3px;
+      padding: 12px;
+      background: rgba(0, 180, 216, 0.03);
+      border: 1px solid rgba(0, 180, 216, 0.12);
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .wellplate-hero .well {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0, 180, 216, 0.04);
+      border: 1px solid rgba(0, 180, 216, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero-visual { width: 100%; max-width: 500px; height: 300px; }
+      .hero h1 { font-size: 2.5rem; }
+      .about-content { grid-template-columns: 1fr; }
+      .skills-clusters { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .nav-burger { display: flex; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(8, 11, 22, 0.95);
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+      }
+      section { padding: 4rem 1.5rem; }
+      .wellplate-container { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2rem; }
+      .hero-subtitle { font-size: 0.8rem; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .hero-visual { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="pipette-cursor" id="pipetteCursor">
+    <svg viewBox="0 0 28 40" fill="none">
+      <rect x="11" y="0" width="6" height="8" rx="1" fill="#00B4D8" opacity="0.8"/>
+      <rect x="10" y="8" width="8" height="18" rx="2" fill="#94A3B8" stroke="#00B4D8" stroke-width="0.5"/>
+      <rect x="12" y="26" width="4" height="10" rx="1" fill="#64748B" stroke="#00B4D8" stroke-width="0.3"/>
+      <line x1="14" y1="36" x2="14" y2="40" stroke="#00B4D8" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="14" cy="40" r="1.5" fill="#00B4D8" opacity="0.6">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="1.5s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="1.5;2.5;1.5" dur="1.5s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- Neural background canvas -->
+  <canvas class="neural-bg-canvas" id="neuralCanvas"></canvas>
+
+  <!-- SVG Defs for reuse -->
+  <svg style="position:absolute;width:0;height:0;">
+    <defs>
+      <linearGradient id="connectorGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#00B4D8" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#00B4D8" stop-opacity="0.6"/>
+        <stop offset="100%" stop-color="#7B2FBE" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+        <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="glowStrong">
+        <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
+        <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-logo">SS<span class="blink">_</span></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-burger" id="navBurger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-visual">
+      <!-- Left: Brain neural pathways -->
+      <div class="hero-brain">
+        <svg viewBox="0 0 350 400" fill="none">
+          <!-- Brain outline - left hemisphere -->
+          <path d="M320 200 C320 100 270 40 200 35 C150 30 120 50 100 80 C75 115 60 160 60 200 C60 260 80 310 120 340 C160 365 210 370 250 350 C290 330 320 280 320 200Z" stroke="#00B4D8" stroke-width="1" opacity="0.3" fill="none"/>
+
+          <!-- Neural pathway lines -->
+          <path class="neural-path" d="M200 60 C190 100 170 130 150 160 C130 190 140 230 160 260" stroke="#00B4D8" stroke-width="1.5" opacity="0.6"/>
+          <path class="neural-path" d="M240 80 C220 120 200 150 190 190 C180 230 200 270 220 300" stroke="#7B2FBE" stroke-width="1.5" opacity="0.6"/>
+          <path class="neural-path" d="M160 70 C140 110 120 150 110 200 C100 250 120 300 150 330" stroke="#39FF14" stroke-width="1.2" opacity="0.4"/>
+          <path class="neural-path" d="M280 120 C250 150 220 180 200 220 C180 260 190 300 210 330" stroke="#FFB627" stroke-width="1" opacity="0.4"/>
+          <path class="neural-path" d="M130 120 C150 150 170 190 180 230" stroke="#00B4D8" stroke-width="1" opacity="0.5"/>
+
+          <!-- Branch paths -->
+          <path class="neural-path" d="M150 160 C120 170 100 190 90 220" stroke="#00B4D8" stroke-width="0.8" opacity="0.3"/>
+          <path class="neural-path" d="M190 190 C220 200 240 220 250 250" stroke="#7B2FBE" stroke-width="0.8" opacity="0.3"/>
+          <path class="neural-path" d="M110 200 C130 210 150 230 160 260" stroke="#39FF14" stroke-width="0.8" opacity="0.3"/>
+
+          <!-- Neural nodes (soma) -->
+          <circle class="neural-node" cx="200" cy="60" r="5" fill="#00B4D8" filter="url(#glow)"/>
+          <circle class="neural-node" cx="240" cy="80" r="4" fill="#7B2FBE" filter="url(#glow)"/>
+          <circle class="neural-node" cx="160" cy="70" r="4" fill="#39FF14" filter="url(#glow)"/>
+          <circle class="neural-node" cx="150" cy="160" r="5" fill="#00B4D8" filter="url(#glow)"/>
+          <circle class="neural-node" cx="190" cy="190" r="4" fill="#7B2FBE" filter="url(#glow)"/>
+          <circle class="neural-node" cx="110" cy="200" r="4" fill="#39FF14" filter="url(#glow)"/>
+          <circle class="neural-node" cx="160" cy="260" r="5" fill="#00B4D8" filter="url(#glow)"/>
+          <circle class="neural-node" cx="220" cy="300" r="4" fill="#7B2FBE" filter="url(#glow)"/>
+          <circle class="neural-node" cx="150" cy="330" r="4" fill="#39FF14" filter="url(#glow)"/>
+          <circle class="neural-node" cx="280" cy="120" r="3" fill="#FFB627" filter="url(#glow)"/>
+          <circle class="neural-node" cx="90" cy="220" r="3" fill="#00B4D8" filter="url(#glow)"/>
+          <circle class="neural-node" cx="250" cy="250" r="3" fill="#7B2FBE" filter="url(#glow)"/>
+          <circle class="neural-node" cx="180" cy="230" r="3" fill="#00B4D8" filter="url(#glow)"/>
+
+          <!-- Synapse flow particles -->
+          <circle r="2" fill="#00B4D8" filter="url(#glow)">
+            <animateMotion dur="3s" repeatCount="indefinite" path="M200 60 C190 100 170 130 150 160 C130 190 140 230 160 260"/>
+          </circle>
+          <circle r="2" fill="#7B2FBE" filter="url(#glow)">
+            <animateMotion dur="3.5s" repeatCount="indefinite" path="M240 80 C220 120 200 150 190 190 C180 230 200 270 220 300"/>
+          </circle>
+          <circle r="1.5" fill="#39FF14" filter="url(#glow)">
+            <animateMotion dur="4s" repeatCount="indefinite" path="M160 70 C140 110 120 150 110 200 C100 250 120 300 150 330"/>
+          </circle>
+          <circle r="1.5" fill="#FFB627" filter="url(#glow)">
+            <animateMotion dur="4.5s" repeatCount="indefinite" path="M280 120 C250 150 220 180 200 220 C180 260 190 300 210 330"/>
+          </circle>
+
+          <!-- Central divider line -->
+          <line x1="340" y1="30" x2="340" y2="370" stroke="#00B4D8" stroke-width="0.5" opacity="0.2" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+
+      <!-- Right: Lab deck layout -->
+      <div class="hero-deck">
+        <svg viewBox="0 0 350 400" fill="none">
+          <!-- Deck frame -->
+          <rect x="30" y="40" width="290" height="320" rx="8" stroke="#00B4D8" stroke-width="1" opacity="0.3" fill="rgba(0,180,216,0.02)"/>
+
+          <!-- Deck positions / modules -->
+          <!-- Tip rack -->
+          <rect x="50" y="60" width="80" height="60" rx="4" stroke="#00B4D8" stroke-width="0.8" opacity="0.4" fill="rgba(0,180,216,0.04)">
+            <animate attributeName="opacity" values="0.4;0.7;0.4" dur="3s" repeatCount="indefinite"/>
+          </rect>
+          <text x="90" y="95" text-anchor="middle" fill="#00B4D8" font-size="8" font-family="JetBrains Mono" opacity="0.6">TIP RACK</text>
+
+          <!-- Tip dots -->
+          <g opacity="0.5">
+            <circle cx="65" cy="75" r="2" fill="#00B4D8"/><circle cx="75" cy="75" r="2" fill="#00B4D8"/>
+            <circle cx="85" cy="75" r="2" fill="#00B4D8"/><circle cx="95" cy="75" r="2" fill="#00B4D8"/>
+            <circle cx="105" cy="75" r="2" fill="#00B4D8"/><circle cx="115" cy="75" r="2" fill="#00B4D8"/>
+          </g>
+
+          <!-- Reagent trough -->
+          <rect x="150" y="60" width="80" height="60" rx="4" stroke="#7B2FBE" stroke-width="0.8" opacity="0.4" fill="rgba(123,47,190,0.04)">
+            <animate attributeName="opacity" values="0.4;0.7;0.4" dur="3.5s" repeatCount="indefinite"/>
+          </rect>
+          <text x="190" y="95" text-anchor="middle" fill="#7B2FBE" font-size="8" font-family="JetBrains Mono" opacity="0.6">REAGENT</text>
+
+          <!-- Reagent levels -->
+          <rect x="160" y="78" width="12" height="30" rx="2" fill="rgba(123,47,190,0.2)" stroke="#7B2FBE" stroke-width="0.5" opacity="0.5"/>
+          <rect x="178" y="83" width="12" height="25" rx="2" fill="rgba(123,47,190,0.15)" stroke="#7B2FBE" stroke-width="0.5" opacity="0.5"/>
+          <rect x="196" y="75" width="12" height="33" rx="2" fill="rgba(123,47,190,0.25)" stroke="#7B2FBE" stroke-width="0.5" opacity="0.5"/>
+          <rect x="214" y="80" width="12" height="28" rx="2" fill="rgba(123,47,190,0.18)" stroke="#7B2FBE" stroke-width="0.5" opacity="0.5"/>
+
+          <!-- 96-well plate -->
+          <rect x="50" y="140" width="120" height="80" rx="4" stroke="#39FF14" stroke-width="0.8" opacity="0.4" fill="rgba(57,255,20,0.03)">
+            <animate attributeName="opacity" values="0.4;0.7;0.4" dur="2.8s" repeatCount="indefinite"/>
+          </rect>
+          <text x="110" y="210" text-anchor="middle" fill="#39FF14" font-size="8" font-family="JetBrains Mono" opacity="0.6">96-WELL</text>
+
+          <!-- Miniature wellplate grid -->
+          <g id="miniWells">
+            <!-- Row 1 -->
+            <circle cx="62" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="72" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="82" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="92" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="102" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="112" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="122" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="132" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="142" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="152" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <circle cx="162" cy="152" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"/>
+            <!-- Rows 2-5 abbreviated with animated fills -->
+            <circle cx="62" cy="162" r="2.5" fill="rgba(57,255,20,0.3)" stroke="rgba(57,255,20,0.3)" stroke-width="0.3"><animate attributeName="fill" values="rgba(57,255,20,0.1);rgba(57,255,20,0.6);rgba(57,255,20,0.1)" dur="2s" repeatCount="indefinite"/></circle>
+            <circle cx="72" cy="162" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"><animate attributeName="fill" values="rgba(57,255,20,0.1);rgba(57,255,20,0.6);rgba(57,255,20,0.1)" dur="2s" begin="0.15s" repeatCount="indefinite"/></circle>
+            <circle cx="82" cy="162" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"><animate attributeName="fill" values="rgba(57,255,20,0.1);rgba(57,255,20,0.6);rgba(57,255,20,0.1)" dur="2s" begin="0.3s" repeatCount="indefinite"/></circle>
+            <circle cx="92" cy="162" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"><animate attributeName="fill" values="rgba(57,255,20,0.1);rgba(57,255,20,0.6);rgba(57,255,20,0.1)" dur="2s" begin="0.45s" repeatCount="indefinite"/></circle>
+            <circle cx="102" cy="162" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"><animate attributeName="fill" values="rgba(57,255,20,0.1);rgba(57,255,20,0.6);rgba(57,255,20,0.1)" dur="2s" begin="0.6s" repeatCount="indefinite"/></circle>
+            <circle cx="112" cy="162" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"><animate attributeName="fill" values="rgba(57,255,20,0.1);rgba(57,255,20,0.6);rgba(57,255,20,0.1)" dur="2s" begin="0.75s" repeatCount="indefinite"/></circle>
+            <circle cx="122" cy="162" r="2.5" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.2)" stroke-width="0.3"><animate attributeName="fill" values="rgba(57,255,20,0.1);rgba(57,255,20,0.6);rgba(57,255,20,0.1)" dur="2s" begin="0.9s" repeatCount="indefinite"/></circle>
+          </g>
+
+          <!-- Waste container -->
+          <rect x="190" y="140" width="60" height="80" rx="4" stroke="#FFB627" stroke-width="0.8" opacity="0.4" fill="rgba(255,182,39,0.03)"/>
+          <text x="220" y="185" text-anchor="middle" fill="#FFB627" font-size="8" font-family="JetBrains Mono" opacity="0.6">WASTE</text>
+
+          <!-- Heater shaker -->
+          <rect x="50" y="240" width="80" height="60" rx="4" stroke="#FFB627" stroke-width="0.8" opacity="0.4" fill="rgba(255,182,39,0.03)">
+            <animate attributeName="opacity" values="0.4;0.6;0.4" dur="2s" repeatCount="indefinite"/>
+          </rect>
+          <text x="90" y="275" text-anchor="middle" fill="#FFB627" font-size="7" font-family="JetBrains Mono" opacity="0.6">HEATER/</text>
+          <text x="90" y="285" text-anchor="middle" fill="#FFB627" font-size="7" font-family="JetBrains Mono" opacity="0.6">SHAKER</text>
+
+          <!-- Magnetic module -->
+          <rect x="150" y="240" width="80" height="60" rx="4" stroke="#00B4D8" stroke-width="0.8" opacity="0.4" fill="rgba(0,180,216,0.03)"/>
+          <text x="190" y="275" text-anchor="middle" fill="#00B4D8" font-size="7" font-family="JetBrains Mono" opacity="0.6">MAGNETIC</text>
+          <text x="190" y="285" text-anchor="middle" fill="#00B4D8" font-size="7" font-family="JetBrains Mono" opacity="0.6">MODULE</text>
+
+          <!-- Animated pipette arm -->
+          <g id="pipetteArm">
+            <rect x="245" y="50" width="3" height="300" fill="#94A3B8" opacity="0.3" rx="1"/>
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0,0; -140,0; -140,80; 0,80; 0,0" dur="6s" repeatCount="indefinite"/>
+              <!-- Pipette head -->
+              <rect x="240" y="50" width="15" height="25" rx="3" fill="#94A3B8" opacity="0.5" stroke="#00B4D8" stroke-width="0.5"/>
+              <!-- Tips -->
+              <line x1="244" y1="75" x2="244" y2="95" stroke="#00B4D8" stroke-width="1" opacity="0.6"/>
+              <line x1="248" y1="75" x2="248" y2="95" stroke="#00B4D8" stroke-width="1" opacity="0.6"/>
+              <line x1="252" y1="75" x2="252" y2="95" stroke="#00B4D8" stroke-width="1" opacity="0.6"/>
+              <!-- Droplets -->
+              <circle cx="244" cy="98" r="1.5" fill="#00B4D8" opacity="0.6">
+                <animate attributeName="cy" values="98;115;98" dur="1.5s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.8;0;0.8" dur="1.5s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="248" cy="98" r="1.5" fill="#00B4D8" opacity="0.6">
+                <animate attributeName="cy" values="98;115;98" dur="1.5s" begin="0.2s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.8;0;0.8" dur="1.5s" begin="0.2s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="252" cy="98" r="1.5" fill="#00B4D8" opacity="0.6">
+                <animate attributeName="cy" values="98;115;98" dur="1.5s" begin="0.4s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.8;0;0.8" dur="1.5s" begin="0.4s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+          </g>
+
+          <!-- Status indicators -->
+          <circle cx="60" cy="330" r="4" fill="#39FF14" opacity="0.6">
+            <animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.5s" repeatCount="indefinite"/>
+          </circle>
+          <text x="70" y="333" fill="#39FF14" font-size="7" font-family="JetBrains Mono" opacity="0.5">PROTOCOL RUNNING</text>
+        </svg>
+      </div>
+    </div>
+
+    <h1>Srusti Sain</h1>
+    <p class="hero-subtitle">
+      <span class="highlight-blue">Lab Automation Engineer</span> &nbsp;|&nbsp;
+      <span class="highlight-violet">AI Enthusiast</span> &nbsp;|&nbsp;
+      <span class="highlight-green">Neuroscience Explorer</span>
+    </p>
+    <a href="#contact" class="hero-cta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Establish Connection
+    </a>
+
+    <!-- Wellplate neural fire display -->
+    <div style="margin-top: 3rem; animation: heroReveal 1.2s ease 0.9s both;">
+      <div class="wellplate-hero" id="heroWellplate">
+        <!-- 96 wells generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Connector -->
+  <div class="section-connector">
+    <svg width="100%" height="100" viewBox="0 0 1200 100" preserveAspectRatio="none">
+      <path class="connector-path" d="M0 50 C300 20, 600 80, 900 30 S1200 60, 1200 50"/>
+      <circle r="3" fill="#00B4D8" filter="url(#glow)">
+        <animateMotion dur="4s" repeatCount="indefinite" path="M0 50 C300 20, 600 80, 900 30 S1200 60, 1200 50"/>
+      </circle>
+      <circle r="2" fill="#7B2FBE" filter="url(#glow)">
+        <animateMotion dur="5s" repeatCount="indefinite" path="M0 50 C300 20, 600 80, 900 30 S1200 60, 1200 50" begin="1.5s"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="zoom-in">
+    <h2 class="section-title"><span class="glow-text">About Me</span></h2>
+    <div class="about-content">
+      <div class="about-text">
+        <p>I am a <span class="accent">Lab Automation Engineer</span> driven by the belief that the intersection of robotics, AI, and biology holds the key to accelerating scientific discovery.</p>
+        <p>With a background in <span class="accent">Biomedical Engineering</span>, I specialize in programming liquid handling systems like <span class="accent">Hamilton STAR</span>, <span class="accent">Beckman Biomek</span>, and <span class="accent">Opentrons</span> to automate complex laboratory workflows.</p>
+        <p>Beyond the lab bench, I am deeply fascinated by <span class="accent">neuroscience</span>, <span class="accent">machine learning</span>, and <span class="accent">large language models</span> -- exploring how these fields converge to create intelligent systems that think, learn, and adapt.</p>
+      </div>
+      <div class="about-neural-deco">
+        <svg viewBox="0 0 400 350" fill="none">
+          <!-- Decorative neural network -->
+          <!-- Input layer -->
+          <circle cx="50" cy="70" r="8" fill="none" stroke="#00B4D8" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="50" cy="140" r="8" fill="none" stroke="#00B4D8" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2s" begin="0.3s" repeatCount="indefinite"/></circle>
+          <circle cx="50" cy="210" r="8" fill="none" stroke="#00B4D8" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2s" begin="0.6s" repeatCount="indefinite"/></circle>
+          <circle cx="50" cy="280" r="8" fill="none" stroke="#00B4D8" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2s" begin="0.9s" repeatCount="indefinite"/></circle>
+
+          <!-- Hidden layer 1 -->
+          <circle cx="160" cy="100" r="8" fill="none" stroke="#7B2FBE" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2.5s" repeatCount="indefinite"/></circle>
+          <circle cx="160" cy="175" r="8" fill="none" stroke="#7B2FBE" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2.5s" begin="0.4s" repeatCount="indefinite"/></circle>
+          <circle cx="160" cy="250" r="8" fill="none" stroke="#7B2FBE" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2.5s" begin="0.8s" repeatCount="indefinite"/></circle>
+
+          <!-- Hidden layer 2 -->
+          <circle cx="270" cy="120" r="8" fill="none" stroke="#FFB627" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2.2s" repeatCount="indefinite"/></circle>
+          <circle cx="270" cy="230" r="8" fill="none" stroke="#FFB627" stroke-width="1" opacity="0.6"><animate attributeName="r" values="8;10;8" dur="2.2s" begin="0.5s" repeatCount="indefinite"/></circle>
+
+          <!-- Output -->
+          <circle cx="370" cy="175" r="10" fill="none" stroke="#39FF14" stroke-width="1.5" opacity="0.7"><animate attributeName="r" values="10;13;10" dur="2s" repeatCount="indefinite"/></circle>
+
+          <!-- Connections - input to hidden 1 -->
+          <line x1="58" y1="70" x2="152" y2="100" stroke="#00B4D8" stroke-width="0.5" opacity="0.2"/>
+          <line x1="58" y1="70" x2="152" y2="175" stroke="#00B4D8" stroke-width="0.5" opacity="0.15"/>
+          <line x1="58" y1="140" x2="152" y2="100" stroke="#00B4D8" stroke-width="0.5" opacity="0.15"/>
+          <line x1="58" y1="140" x2="152" y2="175" stroke="#00B4D8" stroke-width="0.5" opacity="0.2"/>
+          <line x1="58" y1="140" x2="152" y2="250" stroke="#00B4D8" stroke-width="0.5" opacity="0.15"/>
+          <line x1="58" y1="210" x2="152" y2="175" stroke="#00B4D8" stroke-width="0.5" opacity="0.2"/>
+          <line x1="58" y1="210" x2="152" y2="250" stroke="#00B4D8" stroke-width="0.5" opacity="0.15"/>
+          <line x1="58" y1="280" x2="152" y2="250" stroke="#00B4D8" stroke-width="0.5" opacity="0.2"/>
+          <line x1="58" y1="280" x2="152" y2="175" stroke="#00B4D8" stroke-width="0.5" opacity="0.1"/>
+
+          <!-- Connections - hidden 1 to hidden 2 -->
+          <line x1="168" y1="100" x2="262" y2="120" stroke="#7B2FBE" stroke-width="0.5" opacity="0.2"/>
+          <line x1="168" y1="100" x2="262" y2="230" stroke="#7B2FBE" stroke-width="0.5" opacity="0.12"/>
+          <line x1="168" y1="175" x2="262" y2="120" stroke="#7B2FBE" stroke-width="0.5" opacity="0.15"/>
+          <line x1="168" y1="175" x2="262" y2="230" stroke="#7B2FBE" stroke-width="0.5" opacity="0.15"/>
+          <line x1="168" y1="250" x2="262" y2="230" stroke="#7B2FBE" stroke-width="0.5" opacity="0.2"/>
+          <line x1="168" y1="250" x2="262" y2="120" stroke="#7B2FBE" stroke-width="0.5" opacity="0.1"/>
+
+          <!-- Connections - hidden 2 to output -->
+          <line x1="278" y1="120" x2="360" y2="175" stroke="#FFB627" stroke-width="0.5" opacity="0.2"/>
+          <line x1="278" y1="230" x2="360" y2="175" stroke="#FFB627" stroke-width="0.5" opacity="0.2"/>
+
+          <!-- Flow particles along connections -->
+          <circle r="2" fill="#00B4D8" filter="url(#glow)">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M58 70 L152 100"/>
+          </circle>
+          <circle r="2" fill="#00B4D8" filter="url(#glow)">
+            <animateMotion dur="2.5s" repeatCount="indefinite" path="M58 140 L152 175" begin="0.5s"/>
+          </circle>
+          <circle r="2" fill="#7B2FBE" filter="url(#glow)">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M168 175 L262 120" begin="1s"/>
+          </circle>
+          <circle r="2" fill="#FFB627" filter="url(#glow)">
+            <animateMotion dur="1.8s" repeatCount="indefinite" path="M278 120 L360 175" begin="1.5s"/>
+          </circle>
+          <circle r="2" fill="#39FF14" filter="url(#glow)">
+            <animateMotion dur="2.3s" repeatCount="indefinite" path="M278 230 L360 175" begin="0.8s"/>
+          </circle>
+
+          <!-- Labels -->
+          <text x="50" y="320" text-anchor="middle" fill="#00B4D8" font-size="9" font-family="JetBrains Mono" opacity="0.5">INPUT</text>
+          <text x="160" y="320" text-anchor="middle" fill="#7B2FBE" font-size="9" font-family="JetBrains Mono" opacity="0.5">PROCESS</text>
+          <text x="270" y="320" text-anchor="middle" fill="#FFB627" font-size="9" font-family="JetBrains Mono" opacity="0.5">ANALYZE</text>
+          <text x="370" y="320" text-anchor="middle" fill="#39FF14" font-size="9" font-family="JetBrains Mono" opacity="0.5">OUTPUT</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Connector -->
+  <div class="section-connector">
+    <svg width="100%" height="100" viewBox="0 0 1200 100" preserveAspectRatio="none">
+      <path class="connector-path" d="M0 60 C200 30, 400 70, 600 40 S1000 80, 1200 45"/>
+      <circle r="3" fill="#7B2FBE" filter="url(#glow)">
+        <animateMotion dur="5s" repeatCount="indefinite" path="M0 60 C200 30, 400 70, 600 40 S1000 80, 1200 45"/>
+      </circle>
+      <circle r="2" fill="#39FF14" filter="url(#glow)">
+        <animateMotion dur="6s" repeatCount="indefinite" path="M0 60 C200 30, 400 70, 600 40 S1000 80, 1200 45" begin="2s"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- ===== SKILLS ===== -->
+  <section id="skills" class="zoom-in">
+    <h2 class="section-title"><span class="glow-text">Neural Clusters</span></h2>
+    <div class="skills-clusters">
+      <!-- Lab Automation -->
+      <div class="skill-cluster">
+        <div class="cluster-icon">
+          <svg viewBox="0 0 60 60" fill="none">
+            <rect x="15" y="5" width="30" height="50" rx="4" stroke="#00B4D8" stroke-width="1.5" opacity="0.7"/>
+            <rect x="22" y="10" width="3" height="30" rx="1" fill="#00B4D8" opacity="0.5"/>
+            <rect x="28" y="10" width="3" height="30" rx="1" fill="#00B4D8" opacity="0.5"/>
+            <rect x="34" y="10" width="3" height="30" rx="1" fill="#00B4D8" opacity="0.5"/>
+            <circle cx="23.5" cy="42" r="2" fill="#00B4D8" opacity="0.7"><animate attributeName="opacity" values="0.3;0.9;0.3" dur="1s" repeatCount="indefinite"/></circle>
+            <circle cx="29.5" cy="42" r="2" fill="#00B4D8" opacity="0.7"><animate attributeName="opacity" values="0.3;0.9;0.3" dur="1s" begin="0.15s" repeatCount="indefinite"/></circle>
+            <circle cx="35.5" cy="42" r="2" fill="#00B4D8" opacity="0.7"><animate attributeName="opacity" values="0.3;0.9;0.3" dur="1s" begin="0.3s" repeatCount="indefinite"/></circle>
+          </svg>
+        </div>
+        <h3 class="cluster-title">Lab Automation</h3>
+        <div class="skill-nodes">
+          <span class="skill-node">Hamilton STAR</span>
+          <span class="skill-node">Beckman Biomek</span>
+          <span class="skill-node">Opentrons</span>
+          <span class="skill-node">Method Dev</span>
+          <span class="skill-node">Liquid Handling</span>
+          <span class="skill-node">Protocol Design</span>
+          <span class="skill-node">LIMS</span>
+          <span class="skill-node">Plate Readers</span>
+        </div>
+      </div>
+
+      <!-- AI/ML -->
+      <div class="skill-cluster">
+        <div class="cluster-icon">
+          <svg viewBox="0 0 60 60" fill="none">
+            <circle cx="30" cy="30" r="20" stroke="#7B2FBE" stroke-width="1.5" opacity="0.5"/>
+            <circle cx="30" cy="30" r="12" stroke="#7B2FBE" stroke-width="1" opacity="0.4"/>
+            <circle cx="30" cy="30" r="4" fill="#7B2FBE" opacity="0.6"><animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite"/></circle>
+            <line x1="30" y1="10" x2="30" y2="18" stroke="#7B2FBE" stroke-width="1" opacity="0.5"/>
+            <line x1="30" y1="42" x2="30" y2="50" stroke="#7B2FBE" stroke-width="1" opacity="0.5"/>
+            <line x1="10" y1="30" x2="18" y2="30" stroke="#7B2FBE" stroke-width="1" opacity="0.5"/>
+            <line x1="42" y1="30" x2="50" y2="30" stroke="#7B2FBE" stroke-width="1" opacity="0.5"/>
+          </svg>
+        </div>
+        <h3 class="cluster-title">AI / Machine Learning</h3>
+        <div class="skill-nodes">
+          <span class="skill-node">Python</span>
+          <span class="skill-node">TensorFlow</span>
+          <span class="skill-node">PyTorch</span>
+          <span class="skill-node">LLMs</span>
+          <span class="skill-node">Data Analysis</span>
+          <span class="skill-node">scikit-learn</span>
+          <span class="skill-node">NLP</span>
+          <span class="skill-node">Computer Vision</span>
+        </div>
+      </div>
+
+      <!-- Neuroscience -->
+      <div class="skill-cluster">
+        <div class="cluster-icon">
+          <svg viewBox="0 0 60 60" fill="none">
+            <!-- Simplified neuron -->
+            <circle cx="30" cy="25" r="10" stroke="#39FF14" stroke-width="1.5" opacity="0.6" fill="rgba(57,255,20,0.1)">
+              <animate attributeName="r" values="10;12;10" dur="2.5s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Dendrites -->
+            <path d="M22 20 L10 12" stroke="#39FF14" stroke-width="0.8" opacity="0.4"/>
+            <path d="M25 17 L18 8" stroke="#39FF14" stroke-width="0.8" opacity="0.4"/>
+            <path d="M35 17 L42 8" stroke="#39FF14" stroke-width="0.8" opacity="0.4"/>
+            <path d="M38 20 L50 12" stroke="#39FF14" stroke-width="0.8" opacity="0.4"/>
+            <!-- Axon -->
+            <path d="M30 35 C30 40, 28 45, 30 52" stroke="#39FF14" stroke-width="1" opacity="0.5"/>
+            <!-- Axon terminal -->
+            <circle cx="30" cy="52" r="3" fill="#39FF14" opacity="0.3"><animate attributeName="opacity" values="0.3;0.7;0.3" dur="1.5s" repeatCount="indefinite"/></circle>
+          </svg>
+        </div>
+        <h3 class="cluster-title">Neuroscience</h3>
+        <div class="skill-nodes">
+          <span class="skill-node">Neural Networks</span>
+          <span class="skill-node">Brain-Computer Interface</span>
+          <span class="skill-node">Electrophysiology</span>
+          <span class="skill-node">Neuroimaging</span>
+          <span class="skill-node">Signal Processing</span>
+          <span class="skill-node">Biomedical Eng</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Connector -->
+  <div class="section-connector">
+    <svg width="100%" height="100" viewBox="0 0 1200 100" preserveAspectRatio="none">
+      <path class="connector-path" d="M0 40 C400 70, 800 20, 1200 55"/>
+      <circle r="3" fill="#39FF14" filter="url(#glow)">
+        <animateMotion dur="4.5s" repeatCount="indefinite" path="M0 40 C400 70, 800 20, 1200 55"/>
+      </circle>
+      <circle r="2" fill="#FFB627" filter="url(#glow)">
+        <animateMotion dur="6s" repeatCount="indefinite" path="M0 40 C400 70, 800 20, 1200 55" begin="1s"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- ===== PROJECTS ===== -->
+  <section id="projects" class="zoom-in">
+    <h2 class="section-title"><span class="glow-text">Synapse Projects</span></h2>
+    <div class="projects-grid">
+      <div class="project-neuron" onclick="this.classList.toggle('expanded')">
+        <div class="project-header">
+          <div class="project-node-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="project-title">Automated NGS Library Prep</div>
+        </div>
+        <p class="project-desc">End-to-end automation of Next-Generation Sequencing library preparation on Hamilton STAR, reducing hands-on time by 80% and improving reproducibility.</p>
+        <div class="project-tags">
+          <span class="project-tag">Hamilton STAR</span>
+          <span class="project-tag">Python</span>
+          <span class="project-tag">NGS</span>
+          <span class="project-tag">Liquid Handling</span>
+        </div>
+        <div class="project-detail">
+          <p>Developed a fully automated protocol handling magnetic bead cleanup, enzymatic reactions, and PCR setup with real-time volume verification and error recovery routines. Integrated with LIMS for sample tracking.</p>
+        </div>
+      </div>
+
+      <div class="project-neuron" onclick="this.classList.toggle('expanded')">
+        <div class="project-header">
+          <div class="project-node-icon violet">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          </div>
+          <div class="project-title">ML-Driven Assay Optimization</div>
+        </div>
+        <p class="project-desc">Applied machine learning to optimize assay parameters, using Bayesian optimization to find ideal reagent concentrations and incubation conditions.</p>
+        <div class="project-tags">
+          <span class="project-tag">Python</span>
+          <span class="project-tag">scikit-learn</span>
+          <span class="project-tag">Bayesian Opt</span>
+          <span class="project-tag">Data Analysis</span>
+        </div>
+        <div class="project-detail">
+          <p>Built a pipeline that systematically explored parameter space using active learning, reducing optimization cycles from weeks to days while achieving superior assay performance metrics.</p>
+        </div>
+      </div>
+
+      <div class="project-neuron" onclick="this.classList.toggle('expanded')">
+        <div class="project-header">
+          <div class="project-node-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="project-title">Neural Signal Processing Pipeline</div>
+        </div>
+        <p class="project-desc">Developed a real-time signal processing pipeline for electrophysiology data, implementing spike sorting and LFP analysis algorithms.</p>
+        <div class="project-tags">
+          <span class="project-tag">Python</span>
+          <span class="project-tag">Signal Processing</span>
+          <span class="project-tag">Neuroscience</span>
+          <span class="project-tag">NumPy</span>
+        </div>
+        <div class="project-detail">
+          <p>Created automated spike detection and clustering algorithms for multi-electrode array recordings, enabling real-time analysis of neural population dynamics during behavioral experiments.</p>
+        </div>
+      </div>
+
+      <div class="project-neuron" onclick="this.classList.toggle('expanded')">
+        <div class="project-header">
+          <div class="project-node-icon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="project-title">LLM Lab Assistant</div>
+        </div>
+        <p class="project-desc">Built an LLM-powered conversational agent that assists scientists with protocol troubleshooting, experiment planning, and data interpretation.</p>
+        <div class="project-tags">
+          <span class="project-tag">LLMs</span>
+          <span class="project-tag">Python</span>
+          <span class="project-tag">RAG</span>
+          <span class="project-tag">NLP</span>
+        </div>
+        <div class="project-detail">
+          <p>Implemented retrieval-augmented generation over internal protocol databases and literature, providing context-aware suggestions for protocol optimization and troubleshooting common liquid handling errors.</p>
+        </div>
+      </div>
+
+      <div class="project-neuron" onclick="this.classList.toggle('expanded')">
+        <div class="project-header">
+          <div class="project-node-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div class="project-title">High-Throughput Screening Platform</div>
+        </div>
+        <p class="project-desc">Designed and implemented a fully automated HTS platform integrating multiple instruments for compound screening at scale.</p>
+        <div class="project-tags">
+          <span class="project-tag">Beckman Biomek</span>
+          <span class="project-tag">Integration</span>
+          <span class="project-tag">HTS</span>
+          <span class="project-tag">LIMS</span>
+        </div>
+        <div class="project-detail">
+          <p>Orchestrated liquid handlers, plate readers, incubators, and washers into a seamless automated workflow capable of screening thousands of compounds per day with full traceability.</p>
+        </div>
+      </div>
+
+      <div class="project-neuron" onclick="this.classList.toggle('expanded')">
+        <div class="project-header">
+          <div class="project-node-icon violet">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div class="project-title">Neuro-Inspired Control Systems</div>
+        </div>
+        <p class="project-desc">Explored biologically-inspired control algorithms for robotic liquid handling, using reinforcement learning for adaptive tip positioning.</p>
+        <div class="project-tags">
+          <span class="project-tag">RL</span>
+          <span class="project-tag">Robotics</span>
+          <span class="project-tag">PyTorch</span>
+          <span class="project-tag">Control Theory</span>
+        </div>
+        <div class="project-detail">
+          <p>Applied deep reinforcement learning to train adaptive pipetting strategies that automatically compensate for liquid viscosity and meniscus effects, inspired by neural motor control circuits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Connector -->
+  <div class="section-connector">
+    <svg width="100%" height="100" viewBox="0 0 1200 100" preserveAspectRatio="none">
+      <path class="connector-path" d="M0 55 C300 30, 600 70, 900 45 S1100 30, 1200 50"/>
+      <circle r="3" fill="#FFB627" filter="url(#glow)">
+        <animateMotion dur="5.5s" repeatCount="indefinite" path="M0 55 C300 30, 600 70, 900 45 S1100 30, 1200 50"/>
+      </circle>
+      <circle r="2" fill="#00B4D8" filter="url(#glow)">
+        <animateMotion dur="4s" repeatCount="indefinite" path="M0 55 C300 30, 600 70, 900 45 S1100 30, 1200 50" begin="2s"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- ===== EXPERIENCE ===== -->
+  <section id="experience" class="zoom-in">
+    <h2 class="section-title"><span class="glow-text">Signal Timeline</span></h2>
+    <div class="timeline">
+      <!-- Flow particles -->
+      <div class="timeline-flow"></div>
+      <div class="timeline-flow" style="animation-delay: -2s; background: var(--violet); box-shadow: 0 0 8px var(--violet-glow);"></div>
+
+      <div class="timeline-item">
+        <div class="timeline-node"></div>
+        <div class="timeline-date">2023 - Present</div>
+        <div class="timeline-role">Lab Automation Engineer</div>
+        <div class="timeline-company">Biotech / Pharma Industry</div>
+        <ul class="timeline-desc">
+          <li>Programmed and optimized liquid handling protocols on Hamilton STAR and Beckman Biomek platforms</li>
+          <li>Developed automated workflows for NGS library prep, sample processing, and high-throughput screening</li>
+          <li>Integrated AI/ML models for predictive quality control and assay optimization</li>
+          <li>Reduced manual intervention by 75% through end-to-end automation</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-node"></div>
+        <div class="timeline-date">2021 - 2023</div>
+        <div class="timeline-role">Automation Specialist</div>
+        <div class="timeline-company">Research Laboratory</div>
+        <ul class="timeline-desc">
+          <li>Designed and implemented automated protocols for cell-based assays and molecular biology workflows</li>
+          <li>Created Python-based data analysis pipelines for experimental results</li>
+          <li>Trained lab personnel on automated systems and best practices</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-node"></div>
+        <div class="timeline-date">2017 - 2021</div>
+        <div class="timeline-role">B.S. Biomedical Engineering</div>
+        <div class="timeline-company">University</div>
+        <ul class="timeline-desc">
+          <li>Focused on the intersection of engineering, biology, and computational neuroscience</li>
+          <li>Capstone project on brain-computer interface signal processing</li>
+          <li>Research in neural signal analysis and machine learning applications in biomedicine</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Connector -->
+  <div class="section-connector">
+    <svg width="100%" height="100" viewBox="0 0 1200 100" preserveAspectRatio="none">
+      <path class="connector-path" d="M0 45 C200 70, 500 25, 800 55 S1100 40, 1200 50"/>
+      <circle r="3" fill="#00B4D8" filter="url(#glow)">
+        <animateMotion dur="4s" repeatCount="indefinite" path="M0 45 C200 70, 500 25, 800 55 S1100 40, 1200 50"/>
+      </circle>
+    </svg>
+  </div>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="zoom-in">
+    <h2 class="section-title"><span class="glow-text">Establish Neural Link</span></h2>
+    <div class="contact-container">
+      <div class="contact-status">
+        <span class="status-dot"></span>
+        <span>NEURAL_LINK::STATUS = READY</span>
+      </div>
+      <p class="contact-desc">Ready to connect? Whether it is about lab automation, AI/ML projects, or neuroscience research, I would love to hear from you.</p>
+      <div class="contact-links">
+        <a href="mailto:srusti.sain@example.com" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email
+        </a>
+        <a href="#" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+        <a href="#" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          GitHub
+        </a>
+      </div>
+      <div class="neural-link-anim">
+        <span>> establishing_connection</span><span class="typing" id="contactTyping"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Srusti Sain &mdash; Neural Network Lab v1.0</p>
+  </footer>
+
+  <script>
+    // ===== NEURAL BACKGROUND CANVAS =====
+    const canvas = document.getElementById('neuralCanvas');
+    const ctx = canvas.getContext('2d');
+    let mouseX = 0, mouseY = 0;
+    let neurons = [];
+    const NEURON_COUNT = 80;
+    const CONNECTION_DIST = 150;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Neuron {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.3;
+        this.vy = (Math.random() - 0.5) * 0.3;
+        this.baseRadius = Math.random() * 2 + 1;
+        this.radius = this.baseRadius;
+        this.color = this.pickColor();
+        this.pulsePhase = Math.random() * Math.PI * 2;
+        this.pulseSpeed = 0.02 + Math.random() * 0.02;
+      }
+
+      pickColor() {
+        const colors = ['0, 180, 216', '123, 47, 190', '57, 255, 20', '255, 182, 39'];
+        return colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.pulsePhase += this.pulseSpeed;
+
+        // Wrap around
+        if (this.x < 0) this.x = canvas.width;
+        if (this.x > canvas.width) this.x = 0;
+        if (this.y < 0) this.y = canvas.height;
+        if (this.y > canvas.height) this.y = 0;
+
+        // Cursor proximity glow
+        const dx = mouseX - this.x;
+        const dy = mouseY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const proximityFactor = Math.max(0, 1 - dist / 200);
+        this.radius = this.baseRadius + proximityFactor * 3 + Math.sin(this.pulsePhase) * 0.5;
+      }
+
+      draw() {
+        const dx = mouseX - this.x;
+        const dy = mouseY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const proximityFactor = Math.max(0, 1 - dist / 200);
+        const alpha = 0.3 + proximityFactor * 0.5 + Math.sin(this.pulsePhase) * 0.1;
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${this.color}, ${alpha})`;
+        ctx.fill();
+
+        if (proximityFactor > 0.3) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${this.color}, ${proximityFactor * 0.15})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    function initNeurons() {
+      neurons = [];
+      for (let i = 0; i < NEURON_COUNT; i++) {
+        neurons.push(new Neuron());
+      }
+    }
+
+    function drawConnections() {
+      for (let i = 0; i < neurons.length; i++) {
+        for (let j = i + 1; j < neurons.length; j++) {
+          const dx = neurons[i].x - neurons[j].x;
+          const dy = neurons[i].y - neurons[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < CONNECTION_DIST) {
+            const alpha = (1 - dist / CONNECTION_DIST) * 0.12;
+            ctx.beginPath();
+            ctx.moveTo(neurons[i].x, neurons[i].y);
+            ctx.lineTo(neurons[j].x, neurons[j].y);
+            ctx.strokeStyle = `rgba(0, 180, 216, ${alpha})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawConnections();
+      neurons.forEach(n => {
+        n.update();
+        n.draw();
+      });
+      requestAnimationFrame(animateCanvas);
+    }
+
+    resizeCanvas();
+    initNeurons();
+    animateCanvas();
+    window.addEventListener('resize', () => { resizeCanvas(); initNeurons(); });
+
+    // ===== CUSTOM CURSOR =====
+    const cursorGlow = document.getElementById('cursorGlow');
+    const pipetteCursor = document.getElementById('pipetteCursor');
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top = e.clientY + 'px';
+      pipetteCursor.style.left = e.clientX + 'px';
+      pipetteCursor.style.top = e.clientY + 'px';
+    });
+
+    // Hide custom cursor on touch devices
+    if ('ontouchstart' in window) {
+      cursorGlow.style.display = 'none';
+      pipetteCursor.style.display = 'none';
+      document.body.style.cursor = 'auto';
+    }
+
+    // ===== WELLPLATE NEURAL FIRE =====
+    const heroWellplate = document.getElementById('heroWellplate');
+    const ROWS = 8, COLS = 12;
+    const wells = [];
+    const fireClasses = ['fired', 'fired-green', 'fired-violet', 'fired-amber'];
+
+    // Create wells
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const well = document.createElement('div');
+        well.className = 'well';
+        well.dataset.row = r;
+        well.dataset.col = c;
+        heroWellplate.appendChild(well);
+        wells.push(well);
+      }
+    }
+
+    // Wave pattern firing
+    let waveFrame = 0;
+    function fireWavePattern() {
+      // Clear all
+      wells.forEach(w => {
+        w.className = 'well';
+      });
+
+      const pattern = waveFrame % 4;
+
+      if (pattern === 0) {
+        // Diagonal wave
+        const diag = waveFrame % (ROWS + COLS);
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if ((r + c) % (ROWS + COLS) === diag % (ROWS + COLS) ||
+                (r + c) % (ROWS + COLS) === (diag + 1) % (ROWS + COLS)) {
+              wells[r * COLS + c].classList.add(fireClasses[0]);
+            }
+          }
+        }
+      } else if (pattern === 1) {
+        // Column sweep
+        const col = waveFrame % COLS;
+        for (let r = 0; r < ROWS; r++) {
+          wells[r * COLS + col].classList.add(fireClasses[1]);
+          if (col > 0) wells[r * COLS + col - 1].classList.add(fireClasses[1]);
+        }
+      } else if (pattern === 2) {
+        // Ripple from center
+        const cx = COLS / 2, cy = ROWS / 2;
+        const radius = (waveFrame % 8);
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const d = Math.sqrt((r - cy) ** 2 + (c - cx) ** 2);
+            if (Math.abs(d - radius) < 1.5) {
+              wells[r * COLS + c].classList.add(fireClasses[2]);
+            }
+          }
+        }
+      } else {
+        // Random scatter
+        for (let i = 0; i < 12; i++) {
+          const idx = Math.floor(Math.random() * wells.length);
+          wells[idx].classList.add(fireClasses[Math.floor(Math.random() * fireClasses.length)]);
+        }
+      }
+
+      waveFrame++;
+      setTimeout(fireWavePattern, 200);
+    }
+
+    fireWavePattern();
+
+    // ===== SCROLL ZOOM-IN OBSERVER =====
+    const zoomElements = document.querySelectorAll('.zoom-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    zoomElements.forEach(el => observer.observe(el));
+
+    // ===== MOBILE NAV =====
+    const navBurger = document.getElementById('navBurger');
+    const navLinks = document.getElementById('navLinks');
+
+    navBurger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+      });
+    });
+
+    // ===== CONTACT TYPING ANIMATION =====
+    const typingEl = document.getElementById('contactTyping');
+    const phrases = [
+      '...initializing synaptic handshake',
+      '...mapping neural pathways',
+      '...connection established',
+      '...ready for transmission'
+    ];
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+
+    function typeContact() {
+      const currentPhrase = phrases[phraseIdx];
+
+      if (!isDeleting) {
+        typingEl.textContent = currentPhrase.substring(0, charIdx + 1);
+        charIdx++;
+        if (charIdx === currentPhrase.length) {
+          isDeleting = true;
+          setTimeout(typeContact, 2000);
+          return;
+        }
+      } else {
+        typingEl.textContent = currentPhrase.substring(0, charIdx - 1);
+        charIdx--;
+        if (charIdx === 0) {
+          isDeleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+        }
+      }
+
+      setTimeout(typeContact, isDeleting ? 30 : 60);
+    }
+
+    typeContact();
+
+    // ===== NAV HIDE ON SCROLL DOWN =====
+    let lastScroll = 0;
+    const nav = document.querySelector('.nav');
+
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+      if (currentScroll > lastScroll && currentScroll > 100) {
+        nav.style.transform = 'translateY(-100%)';
+      } else {
+        nav.style.transform = 'translateY(0)';
+      }
+      lastScroll = currentScroll;
+    }, { passive: true });
+
+    // ===== WELLPLATE HOVER INTERACTION =====
+    wells.forEach(well => {
+      well.addEventListener('mouseenter', () => {
+        const r = parseInt(well.dataset.row);
+        const c = parseInt(well.dataset.col);
+        // Light up neighbors
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+              const neighbor = wells[nr * COLS + nc];
+              neighbor.classList.add('fired');
+              setTimeout(() => {
+                if (!neighbor.matches(':hover')) {
+                  neighbor.classList.remove('fired');
+                }
+              }, 600);
+            }
+          }
+        }
+      });
+    });
+
+    // ===== SKILL NODE HOVER PULSE =====
+    document.querySelectorAll('.skill-node').forEach(node => {
+      node.addEventListener('mouseenter', () => {
+        node.style.transform = 'scale(1.1)';
+        node.style.boxShadow = `0 0 20px currentColor`;
+      });
+      node.addEventListener('mouseleave', () => {
+        node.style.transform = 'scale(1)';
+        node.style.boxShadow = 'none';
+      });
+    });
+  </script>
+</body>
+</html>

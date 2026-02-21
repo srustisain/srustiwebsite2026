@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Srusti Sain | AI x Lab Automation Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & BASE ===================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #050810;
+  --fitc: #00FF88;
+  --dapi: #4169E1;
+  --cy3: #FF6B35;
+  --cy5: #DC143C;
+  --texas: #FF1493;
+  --overlay: rgba(255,255,255,0.8);
+  --overlay-dim: rgba(255,255,255,0.4);
+  --font-sans: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--overlay);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+  min-height: 100vh;
+}
+
+/* ===================== CUSTOM CROSSHAIR CURSOR ===================== */
+#crosshair {
+  position: fixed;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  z-index: 100000;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s;
+}
+
+#crosshair svg { width: 100%; height: 100%; }
+
+/* ===================== SCAN LINES OVERLAY ===================== */
+#scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 136, 0.015) 2px,
+    rgba(0, 255, 136, 0.015) 4px
+  );
+  animation: scanlineShift 8s linear infinite;
+}
+
+@keyframes scanlineShift {
+  0% { background-position-y: 0; }
+  100% { background-position-y: 100px; }
+}
+
+#scanbeam {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--fitc) 20%, rgba(0,255,136,0.6) 50%, var(--fitc) 80%, transparent 100%);
+  opacity: 0.15;
+  pointer-events: none;
+  z-index: 9999;
+  animation: scanBeamMove 6s ease-in-out infinite;
+}
+
+@keyframes scanBeamMove {
+  0% { top: -3px; }
+  100% { top: 100vh; }
+}
+
+/* ===================== FLUORESCENT GLOW MIXINS ===================== */
+.glow-fitc {
+  color: var(--fitc);
+  text-shadow: 0 0 7px var(--fitc), 0 0 20px var(--fitc), 0 0 42px rgba(0,255,136,0.4), 0 0 80px rgba(0,255,136,0.15);
+}
+.glow-dapi {
+  color: var(--dapi);
+  text-shadow: 0 0 7px var(--dapi), 0 0 20px var(--dapi), 0 0 42px rgba(65,105,225,0.4), 0 0 80px rgba(65,105,225,0.15);
+}
+.glow-cy3 {
+  color: var(--cy3);
+  text-shadow: 0 0 7px var(--cy3), 0 0 20px var(--cy3), 0 0 42px rgba(255,107,53,0.4), 0 0 80px rgba(255,107,53,0.15);
+}
+.glow-texas {
+  color: var(--texas);
+  text-shadow: 0 0 7px var(--texas), 0 0 20px var(--texas), 0 0 42px rgba(255,20,147,0.4), 0 0 80px rgba(255,20,147,0.15);
+}
+
+.box-glow-fitc {
+  box-shadow: 0 0 8px var(--fitc), 0 0 20px rgba(0,255,136,0.3), inset 0 0 12px rgba(0,255,136,0.08);
+}
+.box-glow-dapi {
+  box-shadow: 0 0 8px var(--dapi), 0 0 20px rgba(65,105,225,0.3), inset 0 0 12px rgba(65,105,225,0.08);
+}
+
+/* ===================== TOP BAR (Microscope UI) ===================== */
+#topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  background: rgba(5,8,16,0.92);
+  border-bottom: 1px solid rgba(0,255,136,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 9000;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  backdrop-filter: blur(12px);
+}
+
+#topbar .brand {
+  color: var(--fitc);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px var(--fitc);
+}
+
+#topbar .status-group {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+#topbar .status-item {
+  color: var(--overlay-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#topbar .status-item .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fitc);
+  box-shadow: 0 0 6px var(--fitc);
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ===================== WELLPLATE NAVIGATION ===================== */
+#wellplate-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px;
+  background: rgba(5,8,16,0.9);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 8px;
+  backdrop-filter: blur(12px);
+}
+
+.well {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,255,136,0.3);
+  background: rgba(0,255,136,0.03);
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--overlay-dim);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.well:hover {
+  border-color: var(--fitc);
+  background: rgba(0,255,136,0.1);
+  color: var(--fitc);
+  box-shadow: 0 0 12px rgba(0,255,136,0.3);
+  transform: scale(1.15);
+}
+
+.well.active {
+  border-color: var(--fitc);
+  background: rgba(0,255,136,0.15);
+  color: var(--fitc);
+  box-shadow: 0 0 15px rgba(0,255,136,0.4), inset 0 0 8px rgba(0,255,136,0.1);
+}
+
+.well .well-label {
+  position: absolute;
+  bottom: -18px;
+  font-size: 7px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+  color: var(--fitc);
+}
+
+.well:hover .well-label,
+.well.active .well-label {
+  opacity: 1;
+}
+
+/* ===================== MICROSCOPE VIEWPORT ===================== */
+#viewport-container {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+}
+
+.section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 80px 24px;
+}
+
+/* Circular viewport clip for the hero */
+.viewport-circle {
+  width: min(680px, 85vw);
+  height: min(680px, 85vw);
+  border-radius: 50%;
+  border: 2px solid rgba(0,255,136,0.25);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 30px rgba(0,255,136,0.1),
+    0 0 60px rgba(0,255,136,0.05),
+    inset 0 0 40px rgba(0,255,136,0.05),
+    inset 0 0 80px rgba(5,8,16,0.8);
+}
+
+.viewport-circle::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,255,136,0.08);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Reticle overlay inside viewport */
+.reticle-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.reticle-overlay svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ===================== HERO SECTION ===================== */
+#hero {
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 60px;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 40px;
+  text-align: center;
+}
+
+#boot-sequence {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--fitc);
+  text-align: left;
+  width: min(500px, 80vw);
+  line-height: 1.8;
+}
+
+#boot-sequence .line {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all 0.4s ease;
+}
+
+#boot-sequence .line.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#boot-sequence .line .ok {
+  color: var(--fitc);
+  font-weight: 700;
+}
+
+#boot-sequence .line .warn {
+  color: var(--cy3);
+}
+
+#boot-sequence .line .info {
+  color: var(--dapi);
+}
+
+#hero-title {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+}
+
+#hero-title.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#hero-title h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(36px, 7vw, 72px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+#hero-title .subtitle {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 2vw, 16px);
+  color: var(--dapi);
+  letter-spacing: 3px;
+  text-shadow: 0 0 10px var(--dapi);
+}
+
+.confidence-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid rgba(0,255,136,0.3);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--fitc);
+  margin-top: 16px;
+  background: rgba(0,255,136,0.05);
+}
+
+/* ===================== ABOUT SECTION ===================== */
+#about {
+  flex-direction: column;
+  gap: 40px;
+}
+
+.specimen-card {
+  max-width: 800px;
+  width: 100%;
+  background: rgba(5,8,16,0.8);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 12px;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.specimen-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--fitc), var(--dapi), var(--cy3), var(--texas));
+}
+
+.specimen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.specimen-id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--overlay-dim);
+  letter-spacing: 2px;
+}
+
+.classification-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+
+.tag-green { border-color: var(--fitc); color: var(--fitc); }
+.tag-blue { border-color: var(--dapi); color: var(--dapi); }
+.tag-orange { border-color: var(--cy3); color: var(--cy3); }
+.tag-red { border-color: var(--texas); color: var(--texas); }
+
+.specimen-title {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.specimen-body {
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(255,255,255,0.7);
+}
+
+.annotation {
+  display: inline-block;
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  margin: 2px 4px;
+  border-radius: 3px;
+  background: rgba(0,255,136,0.08);
+  border: 1px solid rgba(0,255,136,0.2);
+  color: var(--fitc);
+}
+
+.annotation.blue {
+  background: rgba(65,105,225,0.08);
+  border-color: rgba(65,105,225,0.2);
+  color: var(--dapi);
+}
+
+.annotation.orange {
+  background: rgba(255,107,53,0.08);
+  border-color: rgba(255,107,53,0.2);
+  color: var(--cy3);
+}
+
+.ml-score {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font-size: 8px;
+  background: var(--bg);
+  padding: 1px 4px;
+  border-radius: 2px;
+  color: var(--fitc);
+}
+
+/* ===================== SKILLS SECTION ===================== */
+#skills {
+  flex-direction: column;
+  gap: 40px;
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--overlay-dim);
+  text-align: center;
+}
+
+.section-title {
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 700;
+  text-align: center;
+}
+
+.channel-toggles {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.channel-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: none;
+  transition: all 0.3s ease;
+}
+
+.channel-btn .ch-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.channel-btn[data-channel="green"] {
+  border-color: var(--fitc);
+  color: var(--fitc);
+}
+.channel-btn[data-channel="green"] .ch-indicator {
+  background: var(--fitc);
+  box-shadow: 0 0 8px var(--fitc);
+}
+.channel-btn[data-channel="green"].off {
+  border-color: rgba(0,255,136,0.3);
+  color: rgba(0,255,136,0.3);
+}
+.channel-btn[data-channel="green"].off .ch-indicator {
+  background: rgba(0,255,136,0.2);
+  box-shadow: none;
+}
+
+.channel-btn[data-channel="blue"] {
+  border-color: var(--dapi);
+  color: var(--dapi);
+}
+.channel-btn[data-channel="blue"] .ch-indicator {
+  background: var(--dapi);
+  box-shadow: 0 0 8px var(--dapi);
+}
+.channel-btn[data-channel="blue"].off {
+  border-color: rgba(65,105,225,0.3);
+  color: rgba(65,105,225,0.3);
+}
+.channel-btn[data-channel="blue"].off .ch-indicator {
+  background: rgba(65,105,225,0.2);
+  box-shadow: none;
+}
+
+.channel-btn[data-channel="orange"] {
+  border-color: var(--cy3);
+  color: var(--cy3);
+}
+.channel-btn[data-channel="orange"] .ch-indicator {
+  background: var(--cy3);
+  box-shadow: 0 0 8px var(--cy3);
+}
+.channel-btn[data-channel="orange"].off {
+  border-color: rgba(255,107,53,0.3);
+  color: rgba(255,107,53,0.3);
+}
+.channel-btn[data-channel="orange"].off .ch-indicator {
+  background: rgba(255,107,53,0.2);
+  box-shadow: none;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  max-width: 1000px;
+  width: 100%;
+}
+
+.skill-channel {
+  transition: all 0.5s ease;
+}
+
+.skill-channel.hidden {
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.skill-card {
+  padding: 28px;
+  border-radius: 10px;
+  border: 1px solid;
+  background: rgba(5,8,16,0.6);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.skill-card:hover {
+  transform: translateY(-4px);
+}
+
+.skill-card.green {
+  border-color: rgba(0,255,136,0.25);
+}
+.skill-card.green:hover {
+  box-shadow: 0 0 20px rgba(0,255,136,0.15);
+}
+.skill-card.blue {
+  border-color: rgba(65,105,225,0.25);
+}
+.skill-card.blue:hover {
+  box-shadow: 0 0 20px rgba(65,105,225,0.15);
+}
+.skill-card.orange {
+  border-color: rgba(255,107,53,0.25);
+}
+.skill-card.orange:hover {
+  box-shadow: 0 0 20px rgba(255,107,53,0.15);
+}
+
+.skill-card .channel-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.skill-card .skill-name {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.skill-card .skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skill-item {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid;
+}
+
+.skill-item.green {
+  border-color: rgba(0,255,136,0.2);
+  color: var(--fitc);
+  background: rgba(0,255,136,0.05);
+}
+.skill-item.blue {
+  border-color: rgba(65,105,225,0.2);
+  color: var(--dapi);
+  background: rgba(65,105,225,0.05);
+}
+.skill-item.orange {
+  border-color: rgba(255,107,53,0.2);
+  color: var(--cy3);
+  background: rgba(255,107,53,0.05);
+}
+
+.skill-card .confidence {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgba(0,0,0,0.4);
+}
+
+/* ===================== PROJECTS SECTION ===================== */
+#projects {
+  flex-direction: column;
+  gap: 40px;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 32px;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.project-specimen {
+  position: relative;
+  padding: 32px;
+  background: rgba(5,8,16,0.7);
+  border: 1px solid rgba(0,255,136,0.15);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.project-specimen:hover {
+  border-color: rgba(0,255,136,0.4);
+  box-shadow: 0 0 30px rgba(0,255,136,0.1);
+  transform: translateY(-6px);
+}
+
+.project-specimen .specimen-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  position: relative;
+}
+
+.project-specimen .specimen-circle::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px dashed;
+  animation: spinSlow 20s linear infinite;
+  opacity: 0.4;
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+.project-specimen:nth-child(1) .specimen-circle {
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.3);
+}
+.project-specimen:nth-child(1) .specimen-circle::after { border-color: var(--fitc); }
+
+.project-specimen:nth-child(2) .specimen-circle {
+  background: rgba(65,105,225,0.1);
+  border: 1px solid rgba(65,105,225,0.3);
+}
+.project-specimen:nth-child(2) .specimen-circle::after { border-color: var(--dapi); }
+
+.project-specimen:nth-child(3) .specimen-circle {
+  background: rgba(255,107,53,0.1);
+  border: 1px solid rgba(255,107,53,0.3);
+}
+.project-specimen:nth-child(3) .specimen-circle::after { border-color: var(--cy3); }
+
+.project-specimen:nth-child(4) .specimen-circle {
+  background: rgba(255,20,147,0.1);
+  border: 1px solid rgba(255,20,147,0.3);
+}
+.project-specimen:nth-child(4) .specimen-circle::after { border-color: var(--texas); }
+
+.project-title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.project-desc {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.project-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(0,255,136,0.06);
+  border: 1px solid rgba(0,255,136,0.15);
+  color: var(--fitc);
+}
+
+.project-ml-overlay {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.ml-label {
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 9px;
+}
+
+/* ===================== EXPERIENCE SECTION (Z-STACK) ===================== */
+#experience {
+  flex-direction: column;
+  gap: 40px;
+}
+
+.zstack-container {
+  max-width: 800px;
+  width: 100%;
+  position: relative;
+}
+
+.zstack-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.z-btn {
+  padding: 6px 16px;
+  border: 1px solid rgba(0,255,136,0.3);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--overlay-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: none;
+  transition: all 0.3s;
+}
+
+.z-btn:hover, .z-btn.active {
+  border-color: var(--fitc);
+  color: var(--fitc);
+  background: rgba(0,255,136,0.08);
+  box-shadow: 0 0 12px rgba(0,255,136,0.2);
+}
+
+.z-depth-indicator {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dapi);
+  margin-bottom: 24px;
+}
+
+.zstack-layers {
+  position: relative;
+  min-height: 360px;
+}
+
+.z-layer {
+  position: absolute;
+  inset: 0;
+  padding: 36px;
+  background: rgba(5,8,16,0.85);
+  border: 1px solid rgba(0,255,136,0.15);
+  border-radius: 12px;
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.94) translateY(20px);
+  pointer-events: none;
+}
+
+.z-layer.active {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+  z-index: 3;
+}
+
+.z-layer.above {
+  opacity: 0.15;
+  filter: blur(3px);
+  transform: scale(1.04) translateY(-20px);
+  z-index: 1;
+}
+
+.z-layer.below {
+  opacity: 0.15;
+  filter: blur(3px);
+  transform: scale(0.94) translateY(20px);
+  z-index: 1;
+}
+
+.exp-role {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.exp-company {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.exp-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--overlay-dim);
+  margin-bottom: 16px;
+}
+
+.exp-details {
+  list-style: none;
+}
+
+.exp-details li {
+  font-size: 14px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.7;
+  padding-left: 20px;
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.exp-details li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fitc);
+  background: rgba(0,255,136,0.15);
+}
+
+.z-plane-label {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--overlay-dim);
+  letter-spacing: 1px;
+}
+
+/* ===================== CONTACT SECTION ===================== */
+#contact {
+  flex-direction: column;
+  gap: 32px;
+  padding-bottom: 120px;
+}
+
+.signal-animation {
+  width: 120px;
+  height: 120px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.signal-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--fitc);
+  animation: signalPulse 3s ease-out infinite;
+  opacity: 0;
+}
+
+.signal-ring:nth-child(1) { width: 40px; height: 40px; animation-delay: 0s; }
+.signal-ring:nth-child(2) { width: 70px; height: 70px; animation-delay: 0.6s; }
+.signal-ring:nth-child(3) { width: 100px; height: 100px; animation-delay: 1.2s; }
+.signal-ring:nth-child(4) { width: 130px; height: 130px; animation-delay: 1.8s; }
+
+@keyframes signalPulse {
+  0% { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.signal-core {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fitc);
+  box-shadow: 0 0 12px var(--fitc), 0 0 30px rgba(0,255,136,0.4);
+  z-index: 2;
+}
+
+.contact-title {
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  text-align: center;
+}
+
+.transmit-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--dapi);
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.contact-links {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border: 1px solid rgba(0,255,136,0.25);
+  border-radius: 8px;
+  background: rgba(0,255,136,0.04);
+  color: var(--fitc);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  transition: all 0.3s;
+  cursor: none;
+}
+
+.contact-link:hover {
+  border-color: var(--fitc);
+  background: rgba(0,255,136,0.1);
+  box-shadow: 0 0 20px rgba(0,255,136,0.2);
+  transform: translateY(-2px);
+}
+
+.contact-link svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--fitc);
+  fill: none;
+  stroke-width: 2;
+}
+
+/* ===================== ANIMATED PIPETTES ===================== */
+.pipette {
+  position: fixed;
+  pointer-events: none;
+  z-index: 8000;
+  opacity: 0;
+}
+
+.pipette svg {
+  width: 40px;
+  height: 100px;
+}
+
+.droplet {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 7999;
+  animation: dropletFall 1.5s ease-in forwards;
+}
+
+@keyframes dropletFall {
+  0% { transform: translateY(0) scale(1); opacity: 0.9; }
+  60% { transform: translateY(60px) scale(1); opacity: 0.7; }
+  100% { transform: translateY(80px) scale(3); opacity: 0; }
+}
+
+/* ===================== FLOATING DATA PARTICLES ===================== */
+.data-particle {
+  position: fixed;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  opacity: 0;
+  z-index: 1;
+  animation: floatParticle 12s linear infinite;
+}
+
+@keyframes floatParticle {
+  0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10% { opacity: 0.3; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(-100px) translateX(40px); opacity: 0; }
+}
+
+/* ===================== SECTION REVEAL ANIMATION ===================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 768px) {
+  #topbar { padding: 0 12px; font-size: 9px; }
+  #topbar .status-group { gap: 10px; }
+  #topbar .brand { font-size: 11px; }
+
+  .viewport-circle { width: 90vw; height: 90vw; }
+
+  .specimen-card { padding: 24px; }
+  .specimen-title { font-size: 22px; }
+
+  .skills-grid { grid-template-columns: 1fr; }
+  .projects-grid { grid-template-columns: 1fr; }
+
+  .z-layer { padding: 24px; }
+  .zstack-layers { min-height: 420px; }
+
+  #wellplate-nav { gap: 2px; padding: 8px 10px; }
+  .well { width: 30px; height: 30px; font-size: 7px; }
+
+  body { cursor: auto; }
+  #crosshair { display: none; }
+  .well, .channel-btn, .z-btn, .contact-link { cursor: pointer; }
+}
+
+@media (max-width: 480px) {
+  .section { padding: 80px 16px; }
+  .specimen-card { padding: 20px; }
+  .z-layer { padding: 20px; }
+  .zstack-layers { min-height: 480px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Crosshair Cursor -->
+<div id="crosshair">
+  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Outer circle -->
+    <circle cx="24" cy="24" r="18" stroke="rgba(0,255,136,0.5)" stroke-width="0.8"/>
+    <!-- Inner circle -->
+    <circle cx="24" cy="24" r="8" stroke="rgba(0,255,136,0.7)" stroke-width="0.8"/>
+    <!-- Center dot -->
+    <circle cx="24" cy="24" r="1.5" fill="#00FF88"/>
+    <!-- Cross lines -->
+    <line x1="24" y1="0" x2="24" y2="14" stroke="rgba(0,255,136,0.5)" stroke-width="0.8"/>
+    <line x1="24" y1="34" x2="24" y2="48" stroke="rgba(0,255,136,0.5)" stroke-width="0.8"/>
+    <line x1="0" y1="24" x2="14" y2="24" stroke="rgba(0,255,136,0.5)" stroke-width="0.8"/>
+    <line x1="34" y1="24" x2="48" y2="24" stroke="rgba(0,255,136,0.5)" stroke-width="0.8"/>
+    <!-- Measurement ticks -->
+    <line x1="22" y1="6" x2="26" y2="6" stroke="rgba(0,255,136,0.3)" stroke-width="0.5"/>
+    <line x1="22" y1="42" x2="26" y2="42" stroke="rgba(0,255,136,0.3)" stroke-width="0.5"/>
+    <line x1="6" y1="22" x2="6" y2="26" stroke="rgba(0,255,136,0.3)" stroke-width="0.5"/>
+    <line x1="42" y1="22" x2="42" y2="26" stroke="rgba(0,255,136,0.3)" stroke-width="0.5"/>
+    <!-- Diagonal measurement lines -->
+    <line x1="10" y1="10" x2="13" y2="13" stroke="rgba(0,255,136,0.25)" stroke-width="0.5"/>
+    <line x1="35" y1="10" x2="38" y2="13" stroke="rgba(0,255,136,0.25)" stroke-width="0.5" transform="rotate(90 36.5 11.5)"/>
+  </svg>
+</div>
+
+<!-- Scan Lines -->
+<div id="scanlines"></div>
+<div id="scanbeam"></div>
+
+<!-- Top Bar -->
+<div id="topbar">
+  <div class="brand">FLUOROSCAN v4.2</div>
+  <div class="status-group">
+    <div class="status-item">
+      <span class="dot"></span>
+      <span>LASER: 488nm</span>
+    </div>
+    <div class="status-item">
+      <span class="dot" style="background: var(--dapi); box-shadow: 0 0 6px var(--dapi)"></span>
+      <span>DAPI: ACTIVE</span>
+    </div>
+    <div class="status-item">
+      <span class="dot" style="background: var(--cy3); box-shadow: 0 0 6px var(--cy3)"></span>
+      <span id="fps-counter">FPS: 60</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div id="viewport-container">
+
+  <!-- ===== HERO SECTION ===== -->
+  <section id="hero" class="section" data-section="hero">
+    <div class="viewport-circle">
+      <!-- Reticle overlay -->
+      <div class="reticle-overlay">
+        <svg viewBox="0 0 680 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="340" cy="340" r="260" stroke="rgba(0,255,136,0.08)" stroke-width="0.5" stroke-dasharray="4 8"/>
+          <circle cx="340" cy="340" r="180" stroke="rgba(0,255,136,0.06)" stroke-width="0.5" stroke-dasharray="4 8"/>
+          <circle cx="340" cy="340" r="100" stroke="rgba(0,255,136,0.04)" stroke-width="0.5"/>
+          <line x1="340" y1="40" x2="340" y2="640" stroke="rgba(0,255,136,0.04)" stroke-width="0.5"/>
+          <line x1="40" y1="340" x2="640" y2="340" stroke="rgba(0,255,136,0.04)" stroke-width="0.5"/>
+        </svg>
+      </div>
+      <div class="hero-content">
+        <div id="boot-sequence">
+          <div class="line"><span class="info">[SYS]</span> Initializing FluoroScan AI Engine...</div>
+          <div class="line"><span class="ok">[OK]</span> Laser alignment calibrated</div>
+          <div class="line"><span class="ok">[OK]</span> Objective: 40x / NA 0.95</div>
+          <div class="line"><span class="info">[SYS]</span> Loading specimen metadata...</div>
+          <div class="line"><span class="ok">[OK]</span> ML classifier loaded (ResNet-152)</div>
+          <div class="line"><span class="ok">[OK]</span> Fluorescence channels: FITC, DAPI, Cy3, Cy5</div>
+          <div class="line"><span class="warn">[DETECT]</span> Specimen identified: <span class="ok">SRUSTI SAIN</span></div>
+          <div class="line"><span class="ok">[OK]</span> Classification confidence: <span class="ok">99.7%</span></div>
+          <div class="line"><span class="info">[SYS]</span> Rendering viewport...</div>
+        </div>
+        <div id="hero-title">
+          <h1 class="glow-fitc">Srusti Sain</h1>
+          <div class="subtitle">LAB AUTOMATION ENGINEER</div>
+          <div class="confidence-badge">ML_CONFIDENCE: 0.997 | CLASS: INNOVATOR</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <section id="about" class="section" data-section="about">
+    <div class="section-label reveal">SPECIMEN ANALYSIS</div>
+    <div class="section-title glow-fitc reveal" style="margin-bottom: 12px">About</div>
+    <div class="specimen-card reveal">
+      <div class="specimen-header">
+        <div>
+          <div class="specimen-id">SPECIMEN_ID: SS-2024-001</div>
+          <div class="specimen-title glow-fitc">Subject Profile</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <span class="classification-tag tag-green">BIOMEDICAL</span>
+          <span class="classification-tag tag-blue">AI/ML</span>
+          <span class="classification-tag tag-orange">NEUROSCIENCE</span>
+        </div>
+      </div>
+      <div class="specimen-body">
+        <p>A <span class="annotation">Lab Automation Engineer<span class="ml-score">0.99</span></span> with a passion for bridging the gap between
+        <span class="annotation blue">artificial intelligence<span class="ml-score">0.97</span></span> and
+        <span class="annotation">laboratory science<span class="ml-score">0.98</span></span>. Specialized in programming and optimizing
+        <span class="annotation orange">liquid handling systems<span class="ml-score">0.96</span></span> including Hamilton STAR, Beckman Biomek, and Opentrons platforms.</p>
+        <br>
+        <p>With a background in <span class="annotation blue">Biomedical Engineering<span class="ml-score">0.99</span></span>,
+        I am driven by the intersection of automation, neuroscience, and machine learning.
+        My work focuses on developing intelligent protocols that make lab workflows faster,
+        more reproducible, and data-driven. I believe the future of science lies in
+        <span class="annotation">AI-augmented laboratories<span class="ml-score">0.95</span></span> where machines and humans collaborate seamlessly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SKILLS SECTION ===== -->
+  <section id="skills" class="section" data-section="skills">
+    <div class="section-label reveal">FLUORESCENCE CHANNELS</div>
+    <div class="section-title glow-dapi reveal" style="margin-bottom: 8px">Skills</div>
+    <div class="channel-toggles reveal" style="margin-bottom: 32px;">
+      <button class="channel-btn" data-channel="green" onclick="toggleChannel('green')">
+        <span class="ch-indicator"></span>FITC: Lab Automation
+      </button>
+      <button class="channel-btn" data-channel="blue" onclick="toggleChannel('blue')">
+        <span class="ch-indicator"></span>DAPI: AI / ML
+      </button>
+      <button class="channel-btn" data-channel="orange" onclick="toggleChannel('orange')">
+        <span class="ch-indicator"></span>Cy3: Neuroscience
+      </button>
+    </div>
+
+    <div class="skills-grid reveal">
+      <!-- Lab Automation Channel (Green/FITC) -->
+      <div class="skill-channel" data-ch="green">
+        <div class="skill-card green">
+          <span class="confidence glow-fitc">0.98</span>
+          <div class="channel-label glow-fitc">FITC CHANNEL</div>
+          <div class="skill-name" style="color: var(--fitc)">Liquid Handling</div>
+          <div class="skill-items">
+            <span class="skill-item green">Hamilton STAR</span>
+            <span class="skill-item green">Beckman Biomek</span>
+            <span class="skill-item green">Opentrons OT-2</span>
+            <span class="skill-item green">Method Development</span>
+            <span class="skill-item green">Protocol Optimization</span>
+          </div>
+        </div>
+      </div>
+      <div class="skill-channel" data-ch="green">
+        <div class="skill-card green">
+          <span class="confidence glow-fitc">0.96</span>
+          <div class="channel-label glow-fitc">FITC CHANNEL</div>
+          <div class="skill-name" style="color: var(--fitc)">Lab Systems</div>
+          <div class="skill-items">
+            <span class="skill-item green">LIMS Integration</span>
+            <span class="skill-item green">Workflow Design</span>
+            <span class="skill-item green">SOP Development</span>
+            <span class="skill-item green">Quality Control</span>
+            <span class="skill-item green">GLP/GMP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI/ML Channel (Blue/DAPI) -->
+      <div class="skill-channel" data-ch="blue">
+        <div class="skill-card blue">
+          <span class="confidence glow-dapi">0.95</span>
+          <div class="channel-label glow-dapi">DAPI CHANNEL</div>
+          <div class="skill-name" style="color: var(--dapi)">Machine Learning</div>
+          <div class="skill-items">
+            <span class="skill-item blue">Python</span>
+            <span class="skill-item blue">TensorFlow</span>
+            <span class="skill-item blue">PyTorch</span>
+            <span class="skill-item blue">Scikit-learn</span>
+            <span class="skill-item blue">Data Analysis</span>
+          </div>
+        </div>
+      </div>
+      <div class="skill-channel" data-ch="blue">
+        <div class="skill-card blue">
+          <span class="confidence glow-dapi">0.94</span>
+          <div class="channel-label glow-dapi">DAPI CHANNEL</div>
+          <div class="skill-name" style="color: var(--dapi)">AI & LLMs</div>
+          <div class="skill-items">
+            <span class="skill-item blue">LLM Fine-tuning</span>
+            <span class="skill-item blue">Prompt Engineering</span>
+            <span class="skill-item blue">NLP</span>
+            <span class="skill-item blue">Computer Vision</span>
+            <span class="skill-item blue">RAG Pipelines</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Neuroscience Channel (Orange/Cy3) -->
+      <div class="skill-channel" data-ch="orange">
+        <div class="skill-card orange">
+          <span class="confidence glow-cy3">0.93</span>
+          <div class="channel-label" style="color: var(--cy3)">Cy3 CHANNEL</div>
+          <div class="skill-name" style="color: var(--cy3)">Neuroscience</div>
+          <div class="skill-items">
+            <span class="skill-item orange">Neural Signal Processing</span>
+            <span class="skill-item orange">Brain Imaging</span>
+            <span class="skill-item orange">Electrophysiology</span>
+            <span class="skill-item orange">Computational Neuroscience</span>
+          </div>
+        </div>
+      </div>
+      <div class="skill-channel" data-ch="orange">
+        <div class="skill-card orange">
+          <span class="confidence glow-cy3">0.92</span>
+          <div class="channel-label" style="color: var(--cy3)">Cy3 CHANNEL</div>
+          <div class="skill-name" style="color: var(--cy3)">Research Tools</div>
+          <div class="skill-items">
+            <span class="skill-item orange">MATLAB</span>
+            <span class="skill-item orange">R</span>
+            <span class="skill-item orange">Statistical Analysis</span>
+            <span class="skill-item orange">Literature Review</span>
+            <span class="skill-item orange">Grant Writing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS SECTION ===== -->
+  <section id="projects" class="section" data-section="projects">
+    <div class="section-label reveal">MAGNIFIED SPECIMENS</div>
+    <div class="section-title glow-cy3 reveal" style="margin-bottom: 32px">Projects</div>
+    <div class="projects-grid reveal">
+
+      <div class="project-specimen">
+        <div class="project-ml-overlay">
+          <span class="ml-label" style="background: rgba(0,255,136,0.12); color: var(--fitc);">IMPACT: HIGH</span>
+          <span class="ml-label" style="background: rgba(65,105,225,0.12); color: var(--dapi);">CONF: 0.97</span>
+        </div>
+        <div class="specimen-circle">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="4" width="32" height="32" rx="2" stroke="#00FF88" stroke-width="1.5" fill="none"/>
+            <circle cx="12" cy="12" r="3" fill="rgba(0,255,136,0.4)"/>
+            <circle cx="20" cy="12" r="3" fill="rgba(0,255,136,0.6)"/>
+            <circle cx="28" cy="12" r="3" fill="rgba(0,255,136,0.4)"/>
+            <circle cx="12" cy="20" r="3" fill="rgba(0,255,136,0.6)"/>
+            <circle cx="20" cy="20" r="3" fill="rgba(0,255,136,0.8)"/>
+            <circle cx="28" cy="20" r="3" fill="rgba(0,255,136,0.6)"/>
+            <circle cx="12" cy="28" r="3" fill="rgba(0,255,136,0.4)"/>
+            <circle cx="20" cy="28" r="3" fill="rgba(0,255,136,0.6)"/>
+            <circle cx="28" cy="28" r="3" fill="rgba(0,255,136,0.4)"/>
+          </svg>
+        </div>
+        <div class="project-title" style="color: var(--fitc)">Automated Assay Protocol Suite</div>
+        <div class="project-desc">End-to-end automation of high-throughput screening assays on Hamilton STAR platform. Reduced manual intervention by 85% and improved reproducibility with CV < 5% across 384-well plates.</div>
+        <div class="project-tags">
+          <span class="project-tag">Hamilton STAR</span>
+          <span class="project-tag">384-well</span>
+          <span class="project-tag">HTS</span>
+          <span class="project-tag">Python</span>
+        </div>
+      </div>
+
+      <div class="project-specimen">
+        <div class="project-ml-overlay">
+          <span class="ml-label" style="background: rgba(65,105,225,0.12); color: var(--dapi);">IMPACT: HIGH</span>
+          <span class="ml-label" style="background: rgba(0,255,136,0.12); color: var(--fitc);">CONF: 0.96</span>
+        </div>
+        <div class="specimen-circle">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <circle cx="10" cy="20" r="4" fill="rgba(65,105,225,0.6)"/>
+            <circle cx="20" cy="10" r="4" fill="rgba(65,105,225,0.8)"/>
+            <circle cx="30" cy="20" r="4" fill="rgba(65,105,225,0.6)"/>
+            <circle cx="20" cy="30" r="4" fill="rgba(65,105,225,0.8)"/>
+            <line x1="13" y1="17" x2="17" y2="13" stroke="#4169E1" stroke-width="1"/>
+            <line x1="23" y1="13" x2="27" y2="17" stroke="#4169E1" stroke-width="1"/>
+            <line x1="27" y1="23" x2="23" y2="27" stroke="#4169E1" stroke-width="1"/>
+            <line x1="17" y1="27" x2="13" y2="23" stroke="#4169E1" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="project-title" style="color: var(--dapi)">ML-Powered QC Classifier</div>
+        <div class="project-desc">Built a convolutional neural network to automatically classify cell culture quality from microscopy images. Achieved 94.2% accuracy on validation set, enabling real-time quality decisions during automated workflows.</div>
+        <div class="project-tags">
+          <span class="project-tag" style="border-color: rgba(65,105,225,0.3); color: var(--dapi);">PyTorch</span>
+          <span class="project-tag" style="border-color: rgba(65,105,225,0.3); color: var(--dapi);">CNN</span>
+          <span class="project-tag" style="border-color: rgba(65,105,225,0.3); color: var(--dapi);">Computer Vision</span>
+          <span class="project-tag" style="border-color: rgba(65,105,225,0.3); color: var(--dapi);">Microscopy</span>
+        </div>
+      </div>
+
+      <div class="project-specimen">
+        <div class="project-ml-overlay">
+          <span class="ml-label" style="background: rgba(255,107,53,0.12); color: var(--cy3);">IMPACT: MED</span>
+          <span class="ml-label" style="background: rgba(0,255,136,0.12); color: var(--fitc);">CONF: 0.94</span>
+        </div>
+        <div class="specimen-circle">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <path d="M10 30 Q15 10, 20 25 Q25 5, 30 20 Q35 35, 38 15" stroke="#FF6B35" stroke-width="1.5" fill="none"/>
+            <circle cx="10" cy="30" r="2" fill="#FF6B35"/>
+            <circle cx="20" cy="25" r="2" fill="#FF6B35"/>
+            <circle cx="30" cy="20" r="2" fill="#FF6B35"/>
+          </svg>
+        </div>
+        <div class="project-title" style="color: var(--cy3)">Neural Signal Analysis Pipeline</div>
+        <div class="project-desc">Developed an automated pipeline for processing and analyzing electrophysiology data. Integrated spike sorting, feature extraction, and visualization into a streamlined Python workflow.</div>
+        <div class="project-tags">
+          <span class="project-tag" style="border-color: rgba(255,107,53,0.3); color: var(--cy3);">Python</span>
+          <span class="project-tag" style="border-color: rgba(255,107,53,0.3); color: var(--cy3);">SciPy</span>
+          <span class="project-tag" style="border-color: rgba(255,107,53,0.3); color: var(--cy3);">Electrophysiology</span>
+          <span class="project-tag" style="border-color: rgba(255,107,53,0.3); color: var(--cy3);">Signal Processing</span>
+        </div>
+      </div>
+
+      <div class="project-specimen">
+        <div class="project-ml-overlay">
+          <span class="ml-label" style="background: rgba(255,20,147,0.12); color: var(--texas);">IMPACT: HIGH</span>
+          <span class="ml-label" style="background: rgba(0,255,136,0.12); color: var(--fitc);">CONF: 0.95</span>
+        </div>
+        <div class="specimen-circle">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <rect x="8" y="14" width="24" height="16" rx="2" stroke="#FF1493" stroke-width="1.5" fill="none"/>
+            <line x1="8" y1="20" x2="32" y2="20" stroke="rgba(255,20,147,0.4)" stroke-width="0.5"/>
+            <line x1="14" y1="14" x2="14" y2="30" stroke="rgba(255,20,147,0.4)" stroke-width="0.5"/>
+            <line x1="20" y1="14" x2="20" y2="30" stroke="rgba(255,20,147,0.4)" stroke-width="0.5"/>
+            <line x1="26" y1="14" x2="26" y2="30" stroke="rgba(255,20,147,0.4)" stroke-width="0.5"/>
+            <text x="20" y="11" text-anchor="middle" fill="#FF1493" font-size="7" font-family="monospace">AI</text>
+          </svg>
+        </div>
+        <div class="project-title" style="color: var(--texas)">LLM Lab Protocol Assistant</div>
+        <div class="project-desc">Created a RAG-powered conversational assistant that helps scientists write and troubleshoot liquid handling protocols. Uses custom-trained embeddings on thousands of lab SOPs and instrument documentation.</div>
+        <div class="project-tags">
+          <span class="project-tag" style="border-color: rgba(255,20,147,0.3); color: var(--texas);">LLM</span>
+          <span class="project-tag" style="border-color: rgba(255,20,147,0.3); color: var(--texas);">RAG</span>
+          <span class="project-tag" style="border-color: rgba(255,20,147,0.3); color: var(--texas);">Embeddings</span>
+          <span class="project-tag" style="border-color: rgba(255,20,147,0.3); color: var(--texas);">LangChain</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EXPERIENCE SECTION (Z-STACK) ===== -->
+  <section id="experience" class="section" data-section="experience">
+    <div class="section-label reveal">Z-STACK FOCAL PLANES</div>
+    <div class="section-title glow-texas reveal" style="margin-bottom: 8px">Experience</div>
+
+    <div class="zstack-container reveal">
+      <div class="zstack-controls">
+        <button class="z-btn active" data-z="0" onclick="focusZPlane(0)">Z=0</button>
+        <button class="z-btn" data-z="1" onclick="focusZPlane(1)">Z=1</button>
+        <button class="z-btn" data-z="2" onclick="focusZPlane(2)">Z=2</button>
+      </div>
+      <div class="z-depth-indicator" id="z-depth">FOCAL PLANE: Z=0 | DEPTH: 0.00 um</div>
+
+      <div class="zstack-layers">
+        <div class="z-layer active" data-z="0">
+          <div class="exp-role glow-fitc">Lab Automation Engineer</div>
+          <div class="exp-company" style="color: var(--fitc);">Biotech Innovation Lab</div>
+          <div class="exp-date">2022 - Present</div>
+          <ul class="exp-details">
+            <li>Designed and deployed automated liquid handling protocols on Hamilton STAR and Beckman Biomek platforms for high-throughput screening</li>
+            <li>Reduced assay cycle time by 60% through intelligent scheduling and method optimization</li>
+            <li>Integrated ML-based quality control checks into automated workflows, catching 95% of plate failures in real-time</li>
+            <li>Collaborated with data science team to build predictive models for protocol optimization</li>
+            <li>Trained 15+ scientists on automated system operation and protocol development</li>
+          </ul>
+          <div class="z-plane-label">Z-PLANE 0 | SURFACE</div>
+        </div>
+
+        <div class="z-layer below" data-z="1">
+          <div class="exp-role glow-dapi">Research Associate</div>
+          <div class="exp-company" style="color: var(--dapi);">Neuroscience Research Institute</div>
+          <div class="exp-date">2020 - 2022</div>
+          <ul class="exp-details">
+            <li>Conducted electrophysiology experiments and analyzed neural signal data using custom Python pipelines</li>
+            <li>Developed automated sample preparation workflows for brain tissue analysis using Opentrons OT-2</li>
+            <li>Published research on neural pattern classification using machine learning techniques</li>
+            <li>Maintained and calibrated laboratory instrumentation including confocal microscopes</li>
+          </ul>
+          <div class="z-plane-label">Z-PLANE 1 | -10.0 um</div>
+        </div>
+
+        <div class="z-layer below" data-z="2">
+          <div class="exp-role glow-cy3">Biomedical Engineering Intern</div>
+          <div class="exp-company" style="color: var(--cy3);">University Medical Center</div>
+          <div class="exp-date">2019 - 2020</div>
+          <ul class="exp-details">
+            <li>Assisted in the development of microfluidic devices for cell sorting applications</li>
+            <li>Performed data analysis on experimental results using Python and MATLAB</li>
+            <li>Contributed to a team project designing an automated cell culture maintenance system</li>
+            <li>Completed coursework in biomedical signal processing, biomechanics, and bioinformatics</li>
+          </ul>
+          <div class="z-plane-label">Z-PLANE 2 | -20.0 um</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT SECTION ===== -->
+  <section id="contact" class="section" data-section="contact">
+    <div class="signal-animation">
+      <div class="signal-ring"></div>
+      <div class="signal-ring"></div>
+      <div class="signal-ring"></div>
+      <div class="signal-ring"></div>
+      <div class="signal-core"></div>
+    </div>
+    <div class="transmit-text reveal" id="transmit-text">TRANSMITTING COORDINATES...</div>
+    <div class="contact-title glow-fitc reveal">Get In Touch</div>
+    <div class="contact-links reveal">
+      <a href="mailto:srusti@example.com" class="contact-link">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Email
+      </a>
+      <a href="https://linkedin.com" target="_blank" class="contact-link">
+        <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://github.com" target="_blank" class="contact-link">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<!-- Wellplate Navigation -->
+<nav id="wellplate-nav">
+  <div class="well active" data-target="hero" onclick="navigateTo('hero')">
+    A1
+    <span class="well-label">HOME</span>
+  </div>
+  <div class="well" data-target="about" onclick="navigateTo('about')">
+    A2
+    <span class="well-label">ABOUT</span>
+  </div>
+  <div class="well" data-target="skills" onclick="navigateTo('skills')">
+    A3
+    <span class="well-label">SKILLS</span>
+  </div>
+  <div class="well" data-target="projects" onclick="navigateTo('projects')">
+    B1
+    <span class="well-label">PROJECTS</span>
+  </div>
+  <div class="well" data-target="experience" onclick="navigateTo('experience')">
+    B2
+    <span class="well-label">EXPERIENCE</span>
+  </div>
+  <div class="well" data-target="contact" onclick="navigateTo('contact')">
+    B3
+    <span class="well-label">CONTACT</span>
+  </div>
+</nav>
+
+<!-- Pipette Container (dynamically added) -->
+
+<script>
+/* ===================== CROSSHAIR CURSOR ===================== */
+const crosshair = document.getElementById('crosshair');
+let mouseX = 0, mouseY = 0;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  crosshair.style.left = mouseX + 'px';
+  crosshair.style.top = mouseY + 'px';
+});
+
+/* ===================== BOOT SEQUENCE ===================== */
+(function runBootSequence() {
+  const lines = document.querySelectorAll('#boot-sequence .line');
+  const heroTitle = document.getElementById('hero-title');
+  const bootSeq = document.getElementById('boot-sequence');
+
+  lines.forEach((line, i) => {
+    setTimeout(() => {
+      line.classList.add('visible');
+    }, i * 350);
+  });
+
+  setTimeout(() => {
+    bootSeq.style.transition = 'opacity 0.6s, transform 0.6s';
+    bootSeq.style.opacity = '0';
+    bootSeq.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      bootSeq.style.display = 'none';
+      heroTitle.classList.add('visible');
+    }, 600);
+  }, lines.length * 350 + 800);
+})();
+
+/* ===================== WELLPLATE NAVIGATION ===================== */
+function navigateTo(sectionId) {
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+
+  // Zoom animation
+  const container = document.getElementById('viewport-container');
+  container.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s';
+  container.style.transform = 'scale(1.05)';
+  container.style.filter = 'blur(2px)';
+
+  setTimeout(() => {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    container.style.transform = 'scale(1)';
+    container.style.filter = 'blur(0)';
+  }, 200);
+
+  // Update active well
+  document.querySelectorAll('.well').forEach(w => w.classList.remove('active'));
+  document.querySelector(`.well[data-target="${sectionId}"]`).classList.add('active');
+}
+
+/* ===================== SCROLL SPY for wellplate ===================== */
+const sectionIds = ['hero', 'about', 'skills', 'projects', 'experience', 'contact'];
+const observerOptions = { root: null, rootMargin: '-30% 0px -30% 0px', threshold: 0 };
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('.well').forEach(w => w.classList.remove('active'));
+      const activeWell = document.querySelector(`.well[data-target="${id}"]`);
+      if (activeWell) activeWell.classList.add('active');
+    }
+  });
+}, observerOptions);
+
+sectionIds.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) sectionObserver.observe(el);
+});
+
+/* ===================== REVEAL ON SCROLL ===================== */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ===================== CHANNEL TOGGLES (Skills) ===================== */
+function toggleChannel(channel) {
+  const btn = document.querySelector(`.channel-btn[data-channel="${channel}"]`);
+  btn.classList.toggle('off');
+  const isOff = btn.classList.contains('off');
+
+  document.querySelectorAll(`.skill-channel[data-ch="${channel}"]`).forEach(card => {
+    if (isOff) {
+      card.classList.add('hidden');
+    } else {
+      card.classList.remove('hidden');
+    }
+  });
+}
+
+/* ===================== Z-STACK FOCUS ===================== */
+let currentZ = 0;
+
+function focusZPlane(z) {
+  currentZ = z;
+  const layers = document.querySelectorAll('.z-layer');
+  const btns = document.querySelectorAll('.z-btn');
+  const depthLabel = document.getElementById('z-depth');
+
+  btns.forEach(b => b.classList.remove('active'));
+  document.querySelector(`.z-btn[data-z="${z}"]`).classList.add('active');
+
+  layers.forEach(layer => {
+    const layerZ = parseInt(layer.dataset.z);
+    layer.classList.remove('active', 'above', 'below');
+    if (layerZ === z) {
+      layer.classList.add('active');
+    } else if (layerZ < z) {
+      layer.classList.add('above');
+    } else {
+      layer.classList.add('below');
+    }
+  });
+
+  const depths = ['0.00', '-10.00', '-20.00'];
+  depthLabel.textContent = `FOCAL PLANE: Z=${z} | DEPTH: ${depths[z]} \u00B5m`;
+}
+
+/* ===================== ANIMATED PIPETTES ===================== */
+function spawnPipette() {
+  const colors = ['#00FF88', '#4169E1', '#FF6B35', '#FF1493'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  const startX = Math.random() * window.innerWidth;
+  const startY = -120;
+  const endX = startX + (Math.random() - 0.5) * 200;
+
+  // Create pipette element
+  const pipette = document.createElement('div');
+  pipette.className = 'pipette';
+  pipette.style.left = startX + 'px';
+  pipette.style.top = startY + 'px';
+  pipette.innerHTML = `
+    <svg viewBox="0 0 40 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="14" y="0" width="12" height="60" rx="2" fill="rgba(200,200,220,0.15)" stroke="rgba(200,200,220,0.3)" stroke-width="1"/>
+      <rect x="16" y="60" width="8" height="30" rx="1" fill="rgba(200,200,220,0.1)" stroke="rgba(200,200,220,0.2)" stroke-width="0.8"/>
+      <rect x="18" y="90" width="4" height="10" rx="0.5" fill="${color}" opacity="0.6"/>
+      <circle cx="20" cy="100" r="2" fill="${color}" opacity="0.8">
+        <animate attributeName="r" values="2;3;2" dur="0.8s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  `;
+  document.body.appendChild(pipette);
+
+  // Animate pipette crossing screen
+  let progress = 0;
+  const duration = 3000 + Math.random() * 2000;
+  const targetY = window.innerHeight * 0.4 + Math.random() * window.innerHeight * 0.3;
+
+  pipette.style.opacity = '1';
+  pipette.style.transition = `all ${duration}ms ease-in-out`;
+
+  requestAnimationFrame(() => {
+    pipette.style.left = endX + 'px';
+    pipette.style.top = targetY + 'px';
+  });
+
+  // Dispense droplets along the way
+  let dropletCount = 0;
+  const dropletInterval = setInterval(() => {
+    if (dropletCount >= 5) {
+      clearInterval(dropletInterval);
+      return;
+    }
+    const rect = pipette.getBoundingClientRect();
+    if (rect.top > 0) {
+      spawnDroplet(rect.left + 20, rect.top + 100, color);
+      dropletCount++;
+    }
+  }, duration / 6);
+
+  // Remove after animation
+  setTimeout(() => {
+    pipette.style.opacity = '0';
+    setTimeout(() => pipette.remove(), 500);
+  }, duration);
+}
+
+function spawnDroplet(x, y, color) {
+  const droplet = document.createElement('div');
+  droplet.className = 'droplet';
+  droplet.style.left = x + 'px';
+  droplet.style.top = y + 'px';
+  droplet.style.background = color;
+  droplet.style.boxShadow = `0 0 8px ${color}, 0 0 20px ${color}`;
+  document.body.appendChild(droplet);
+  setTimeout(() => droplet.remove(), 1500);
+}
+
+// Spawn pipettes periodically
+setInterval(spawnPipette, 8000);
+setTimeout(spawnPipette, 3000); // First one after 3s
+
+/* ===================== FLOATING DATA PARTICLES ===================== */
+function createDataParticles() {
+  const particles = [
+    '0xFF88', 'A260', 'G>C', '10x', 'pH7.4', 'CV<5%', 'R²=0.98',
+    'n=384', '488nm', '37°C', '5%CO2', '300rpm', 'P<0.01', 'IC50',
+    'Kd=2.4', 'EC50', 'DMSO', 'μL', 'mRNA', 'dsDNA', 'CRISPR'
+  ];
+  const colors = ['var(--fitc)', 'var(--dapi)', 'var(--cy3)', 'var(--texas)', 'var(--overlay-dim)'];
+
+  for (let i = 0; i < 15; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'data-particle';
+    particle.textContent = particles[Math.floor(Math.random() * particles.length)];
+    particle.style.left = Math.random() * 100 + 'vw';
+    particle.style.color = colors[Math.floor(Math.random() * colors.length)];
+    particle.style.animationDelay = Math.random() * 12 + 's';
+    particle.style.animationDuration = (10 + Math.random() * 8) + 's';
+    document.body.appendChild(particle);
+  }
+}
+createDataParticles();
+
+/* ===================== FPS COUNTER (simulated) ===================== */
+let fpsVal = 60;
+setInterval(() => {
+  fpsVal = 58 + Math.floor(Math.random() * 4);
+  document.getElementById('fps-counter').textContent = `FPS: ${fpsVal}`;
+}, 1000);
+
+/* ===================== TRANSMIT TEXT ANIMATION ===================== */
+(function animateTransmitText() {
+  const el = document.getElementById('transmit-text');
+  const messages = [
+    'TRANSMITTING COORDINATES...',
+    'SIGNAL LOCKED: 40.7128\u00B0N 74.0060\u00B0W',
+    'CHANNEL OPEN: READY FOR CONTACT',
+    'AWAITING SPECIMEN INTERACTION...'
+  ];
+  let idx = 0;
+  setInterval(() => {
+    idx = (idx + 1) % messages.length;
+    el.style.opacity = '0';
+    setTimeout(() => {
+      el.textContent = messages[idx];
+      el.style.opacity = '1';
+    }, 400);
+  }, 4000);
+  el.style.transition = 'opacity 0.4s';
+})();
+
+/* ===================== KEYBOARD NAVIGATION for Z-STACK ===================== */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+    focusZPlane(Math.min(currentZ + 1, 2));
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+    focusZPlane(Math.max(currentZ - 1, 0));
+  }
+});
+</script>
+
+</body>
+</html>
