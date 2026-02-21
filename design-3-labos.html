@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabOS v2.0 — Srusti Sain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-desktop: #0D1117;
+  --bg-titlebar: #1C2333;
+  --bg-surface: #161B22;
+  --bg-surface-alt: #1A2030;
+  --accent-teal: #14B8A6;
+  --accent-purple: #8B5CF6;
+  --accent-red: #F87171;
+  --accent-yellow: #FBBF24;
+  --accent-green: #34D399;
+  --text-primary: #E6EDF3;
+  --text-secondary: #8B949E;
+  --text-muted: #484F58;
+  --border: #30363D;
+  --font-title: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--bg-desktop);
+  user-select: none;
+}
+
+/* ===== BOOT SEQUENCE ===== */
+#boot-screen {
+  position: fixed; inset: 0;
+  z-index: 99999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease;
+}
+
+#boot-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#boot-content {
+  font-family: var(--font-mono);
+  color: var(--accent-green);
+  font-size: 14px;
+  line-height: 2;
+  max-width: 500px;
+  width: 90%;
+}
+
+#boot-content .boot-line {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+#boot-content .boot-line.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#boot-content .boot-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-teal);
+  margin-bottom: 12px;
+  font-family: var(--font-title);
+}
+
+#boot-content .ok-tag {
+  color: var(--accent-teal);
+  font-weight: 700;
+}
+
+#boot-content .welcome-line {
+  color: var(--accent-purple);
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+/* ===== SCANLINE OVERLAY ===== */
+#desktop {
+  position: fixed; inset: 0;
+  background: var(--bg-desktop);
+  overflow: hidden;
+}
+
+#desktop::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,0.012) 2px,
+    rgba(255,255,255,0.012) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+#desktop::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(20,184,166,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(139,92,246,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.01) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Molecular pattern background */
+.mol-pattern {
+  position: absolute; inset: 0;
+  z-index: 0;
+  opacity: 0.035;
+  pointer-events: none;
+}
+
+.mol-node {
+  position: absolute;
+  width: 4px; height: 4px;
+  background: var(--accent-teal);
+  border-radius: 50%;
+}
+
+.mol-line {
+  position: absolute;
+  height: 1px;
+  background: var(--accent-teal);
+  transform-origin: 0 0;
+}
+
+/* ===== DESKTOP ICONS ===== */
+#desktop-icons {
+  position: absolute;
+  top: 20px; left: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 90px);
+  gap: 8px 12px;
+  z-index: 1;
+}
+
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-align: center;
+}
+
+.desktop-icon:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+.desktop-icon:active {
+  background: rgba(255,255,255,0.1);
+}
+
+.desktop-icon .icon-img {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #fff;
+  position: relative;
+}
+
+.desktop-icon .icon-label {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+/* Icon color variants */
+.icon-about .icon-img { background: linear-gradient(135deg, #14B8A6, #0D9488); }
+.icon-exp .icon-img { background: linear-gradient(135deg, #34D399, #059669); }
+.icon-skills .icon-img { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+.icon-projects .icon-img { background: linear-gradient(135deg, #F59E0B, #D97706); }
+.icon-edu .icon-img { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+.icon-contact .icon-img { background: linear-gradient(135deg, #EC4899, #DB2777); }
+.icon-patent .icon-img { background: linear-gradient(135deg, #F87171, #DC2626); }
+.icon-readme .icon-img { background: linear-gradient(135deg, #6B7280, #4B5563); }
+
+/* ===== WINDOW SYSTEM ===== */
+.window {
+  position: absolute;
+  min-width: 320px;
+  min-height: 200px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.window.open {
+  display: flex;
+}
+
+.window.maximized {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: calc(100% - 48px) !important;
+  border-radius: 0;
+}
+
+.window.minimized {
+  display: none !important;
+}
+
+.window-titlebar {
+  height: 38px;
+  background: var(--bg-titlebar);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  cursor: grab;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.window-titlebar:active { cursor: grabbing; }
+
+.window-controls {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.window-controls span {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.window-controls span:hover { filter: brightness(1.3); }
+
+.ctrl-close { background: #F87171; }
+.ctrl-minimize { background: #FBBF24; }
+.ctrl-maximize { background: #34D399; }
+
+.window-title {
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.window-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px;
+}
+
+/* Scrollbar styling */
+.window-body::-webkit-scrollbar { width: 6px; }
+.window-body::-webkit-scrollbar-track { background: transparent; }
+.window-body::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+.window-body::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* ===== TASKBAR ===== */
+#taskbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 48px;
+  background: rgba(28,35,51,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  z-index: 9999;
+  gap: 4px;
+}
+
+#start-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-purple));
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+#start-btn:hover { filter: brightness(1.15); }
+#start-btn:active { transform: scale(0.97); }
+
+#start-btn .flask-icon {
+  font-size: 16px;
+}
+
+#taskbar-windows {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  padding: 0 8px;
+}
+
+#taskbar-windows::-webkit-scrollbar { display: none; }
+
+.taskbar-item {
+  padding: 5px 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.taskbar-item:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.taskbar-item.active {
+  background: rgba(20,184,166,0.15);
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}
+
+#taskbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+#taskbar-clock {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.tray-icon {
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+/* ===== START MENU ===== */
+#start-menu {
+  position: fixed;
+  bottom: 56px;
+  left: 12px;
+  width: 280px;
+  background: rgba(22,27,34,0.97);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  z-index: 99999;
+  display: none;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+}
+
+#start-menu.open { display: block; }
+
+#start-menu .menu-header {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+#start-menu .menu-header h3 {
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--accent-teal);
+}
+
+#start-menu .menu-header p {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.menu-item:hover { background: rgba(255,255,255,0.06); }
+
+.menu-item .mi-icon {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.menu-item .mi-label {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+/* ===== ABOUT WINDOW ===== */
+.about-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.about-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar-circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-title);
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(20,184,166,0.3);
+}
+
+.about-info h2 {
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+.about-info .role {
+  font-size: 14px;
+  color: var(--accent-teal);
+  margin-top: 2px;
+}
+
+.about-info .location {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.about-bio {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  border-left: 3px solid var(--accent-teal);
+  padding-left: 16px;
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-card .stat-num {
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-teal);
+}
+
+.stat-card .stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ===== EXPERIENCE LOG ===== */
+.exp-terminal {
+  background: #0A0E14;
+  border-radius: 8px;
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.exp-entry { margin-bottom: 18px; }
+
+.exp-timestamp {
+  color: var(--text-muted);
+}
+
+.exp-company {
+  color: var(--accent-teal);
+  font-weight: 700;
+}
+
+.exp-role {
+  color: var(--accent-green);
+}
+
+.exp-detail {
+  color: #8B949E;
+  padding-left: 16px;
+}
+
+.exp-detail::before {
+  content: '> ';
+  color: var(--text-muted);
+}
+
+.blink-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--accent-green);
+  animation: blink 1s step-end infinite;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ===== SKILLS CONFIG ===== */
+.skills-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 16px;
+  background: var(--bg-surface-alt);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.skills-tab {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.skills-tab.active {
+  background: var(--accent-teal);
+  color: #fff;
+}
+
+.skill-group { display: none; }
+.skill-group.active { display: block; }
+
+.skill-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+}
+
+.skill-entry:last-child { border-bottom: none; }
+
+.skill-key {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-purple);
+  min-width: 140px;
+  flex-shrink: 0;
+}
+
+.skill-eq {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.skill-bar-container {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.skill-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+.skill-bar.teal { background: linear-gradient(90deg, var(--accent-teal), #0D9488); }
+.skill-bar.purple { background: linear-gradient(90deg, var(--accent-purple), #7C3AED); }
+.skill-bar.green { background: linear-gradient(90deg, var(--accent-green), #059669); }
+
+.skill-level {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 50px;
+  text-align: right;
+}
+
+/* ===== PROJECTS FOLDER ===== */
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+}
+
+.folder-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-align: center;
+}
+
+.folder-file:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+.file-icon {
+  width: 40px; height: 48px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #fff;
+  position: relative;
+}
+
+.file-icon.py { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+.file-icon.doc { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+.file-icon.html { background: linear-gradient(135deg, #F59E0B, #D97706); }
+.file-icon.m { background: linear-gradient(135deg, #EC4899, #DB2777); }
+.file-icon.pdf { background: linear-gradient(135deg, #F87171, #DC2626); }
+
+.file-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+/* Project detail sub-window */
+.project-detail {
+  display: none;
+}
+
+.project-detail.active {
+  display: block;
+}
+
+.project-detail h3 {
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--accent-teal);
+  margin-bottom: 12px;
+}
+
+.project-detail p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+
+.project-detail .tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: rgba(20,184,166,0.12);
+  color: var(--accent-teal);
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  margin: 2px 3px 2px 0;
+}
+
+.project-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: background 0.15s;
+}
+
+.project-back:hover { background: rgba(255,255,255,0.1); }
+
+/* ===== EDUCATION CERT ===== */
+.cert-card {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cert-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-teal), var(--accent-purple));
+}
+
+.cert-crest {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-teal);
+  margin-bottom: 12px;
+  background: rgba(20,184,166,0.08);
+}
+
+.cert-degree {
+  font-family: var(--font-title);
+  font-size: 18px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.cert-school {
+  font-size: 14px;
+  color: var(--accent-teal);
+  margin-bottom: 4px;
+}
+
+.cert-dates {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ===== CONTACT TERMINAL ===== */
+.contact-terminal {
+  background: #0A0E14;
+  border-radius: 8px;
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 2;
+  min-height: 260px;
+}
+
+.ct-prompt {
+  color: var(--accent-green);
+}
+
+.ct-command {
+  color: var(--text-primary);
+}
+
+.ct-output {
+  color: var(--text-secondary);
+}
+
+.ct-link {
+  color: var(--accent-teal);
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.ct-link:hover { color: #5EEAD4; }
+
+/* ===== PATENT WINDOW ===== */
+.patent-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patent-header {
+  text-align: center;
+  padding: 20px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-surface-alt);
+}
+
+.patent-header .patent-icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.patent-header h3 {
+  font-family: var(--font-title);
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.patent-header .patent-subtitle {
+  font-size: 13px;
+  color: var(--accent-teal);
+  margin-top: 4px;
+}
+
+.patent-info {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 2;
+}
+
+.patent-info strong {
+  color: var(--accent-purple);
+}
+
+/* ===== README WINDOW ===== */
+.readme-content {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.readme-content h1 {
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+.readme-content h2 {
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--accent-teal);
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.readme-content code {
+  font-family: var(--font-mono);
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--accent-purple);
+}
+
+.readme-content ul {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.readme-content li {
+  margin-bottom: 4px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  #desktop-icons {
+    grid-template-columns: repeat(4, 76px);
+    top: 10px; left: 10px;
+    gap: 4px;
+  }
+
+  .desktop-icon { padding: 8px 4px; }
+  .desktop-icon .icon-img { width: 36px; height: 36px; font-size: 16px; }
+  .desktop-icon .icon-label { font-size: 9px; }
+
+  .window {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: calc(100% - 48px) !important;
+    min-width: unset;
+    min-height: unset;
+    border-radius: 0;
+  }
+
+  .about-header { flex-direction: column; text-align: center; }
+  .about-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-card { padding: 10px; }
+  .stat-card .stat-num { font-size: 18px; }
+
+  .folder-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes windowOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.window.open {
+  animation: windowOpen 0.25s ease-out;
+}
+
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot-screen">
+  <div id="boot-content">
+    <div class="boot-line boot-title">LabOS v2.0</div>
+    <div class="boot-line">Initializing systems...</div>
+    <div class="boot-line">Loading instruments... <span class="ok-tag">[OK]</span></div>
+    <div class="boot-line">Calibrating pipettes... <span class="ok-tag">[OK]</span></div>
+    <div class="boot-line">Connecting to LIMS... <span class="ok-tag">[OK]</span></div>
+    <div class="boot-line">Mounting /dev/bravo... <span class="ok-tag">[OK]</span></div>
+    <div class="boot-line welcome-line">Welcome, Visitor.</div>
+  </div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+  <!-- Molecular pattern (generated by JS) -->
+  <div class="mol-pattern" id="mol-pattern"></div>
+
+  <!-- Desktop Icons -->
+  <div id="desktop-icons">
+    <div class="desktop-icon icon-about" ondblclick="openWindow('about')" onclick="selectIcon(this)">
+      <div class="icon-img">SS</div>
+      <span class="icon-label">about_me.exe</span>
+    </div>
+    <div class="desktop-icon icon-exp" ondblclick="openWindow('experience')" onclick="selectIcon(this)">
+      <div class="icon-img">&gt;_</div>
+      <span class="icon-label">experience.log</span>
+    </div>
+    <div class="desktop-icon icon-skills" ondblclick="openWindow('skills')" onclick="selectIcon(this)">
+      <div class="icon-img">{}</div>
+      <span class="icon-label">skills_config.sys</span>
+    </div>
+    <div class="desktop-icon icon-projects" ondblclick="openWindow('projects')" onclick="selectIcon(this)">
+      <div class="icon-img">&#128193;</div>
+      <span class="icon-label">projects/</span>
+    </div>
+    <div class="desktop-icon icon-edu" ondblclick="openWindow('education')" onclick="selectIcon(this)">
+      <div class="icon-img">&#127891;</div>
+      <span class="icon-label">education.cert</span>
+    </div>
+    <div class="desktop-icon icon-contact" ondblclick="openWindow('contact')" onclick="selectIcon(this)">
+      <div class="icon-img">$_</div>
+      <span class="icon-label">contact.sh</span>
+    </div>
+    <div class="desktop-icon icon-patent" ondblclick="openWindow('patent')" onclick="selectIcon(this)">
+      <div class="icon-img">&#128220;</div>
+      <span class="icon-label">patent.pdf</span>
+    </div>
+    <div class="desktop-icon icon-readme" ondblclick="openWindow('readme')" onclick="selectIcon(this)">
+      <div class="icon-img">MD</div>
+      <span class="icon-label">README.md</span>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: ABOUT ===== -->
+  <div class="window" id="win-about" style="width:520px;height:440px;top:60px;left:220px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-about')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('about')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('about')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('about')"></span>
+      </div>
+      <span class="window-title">about_me.exe</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-about')">
+      <div class="about-container">
+        <div class="about-header">
+          <div class="avatar-circle">SS</div>
+          <div class="about-info">
+            <h2>Srusti Sain</h2>
+            <div class="role">Automation Engineer I @ Lila Sciences</div>
+            <div class="location">&#128205; Cambridge, MA</div>
+          </div>
+        </div>
+        <div class="about-bio">
+          Biomedical engineer passionate about designing systems that make science move faster. Specializing in lab automation, method development, and ML-driven liquid handling across platforms including Bravo, Lynx, Hamilton, FlexDrop, and DragonFly.
+        </div>
+        <div class="about-stats">
+          <div class="stat-card">
+            <div class="stat-num">5+</div>
+            <div class="stat-label">Automation Platforms</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">1</div>
+            <div class="stat-label">Patent Filed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">25+</div>
+            <div class="stat-label">Prototypes Built</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: EXPERIENCE ===== -->
+  <div class="window" id="win-experience" style="width:600px;height:500px;top:40px;left:280px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-experience')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('experience')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('experience')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('experience')"></span>
+      </div>
+      <span class="window-title">experience.log &mdash; tail -f</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-experience')">
+      <div class="exp-terminal">
+        <div class="exp-entry">
+          <div><span class="exp-timestamp">[2025-04-PRESENT]</span> <span class="exp-company">Lila Sciences</span></div>
+          <div><span class="exp-role">:: Automation Engineer I</span></div>
+          <div class="exp-detail">Lab automation & method development across Bravo, Lynx, Hamilton, FlexDrop, DragonFly</div>
+          <div class="exp-detail">ML-based classification pipeline for liquid handling QC</div>
+          <div class="exp-detail">Migrating internal tools to React application</div>
+          <div class="exp-detail">Designing QC workflows, unit testing, SOP documentation</div>
+        </div>
+
+        <div class="exp-entry">
+          <div><span class="exp-timestamp">[2024-08 -> 2024-12]</span> <span class="exp-company">100XBIO / CreaGen</span></div>
+          <div><span class="exp-role">:: R&D Engineer</span></div>
+          <div class="exp-detail">Cancer vaccine target validation experiments</div>
+          <div class="exp-detail">High-throughput workflow automation for R&D pipelines</div>
+          <div class="exp-detail">3D-printed custom cell culture inserts</div>
+          <div class="exp-detail">Designed and built company website</div>
+        </div>
+
+        <div class="exp-entry">
+          <div><span class="exp-timestamp">[2023-01 -> 2023-05]</span> <span class="exp-company">Northeastern University</span></div>
+          <div><span class="exp-role">:: Teaching Assistant</span></div>
+          <div class="exp-detail">Biomedical Instrumentation & Biomaterials courses</div>
+          <div class="exp-detail">Managed 135 students across lab sections</div>
+        </div>
+
+        <div class="exp-entry">
+          <div><span class="exp-timestamp">[2022-07 -> 2022-12]</span> <span class="exp-company">Teleflex Medical</span></div>
+          <div><span class="exp-role">:: R&D Intern</span></div>
+          <div class="exp-detail">Soft tissue anchor prototyping &mdash; 25+ design iterations</div>
+          <div class="exp-detail">MATLAB statistical analysis &mdash; 30% quality improvement</div>
+          <div class="exp-detail">Instron mechanical testing & data analysis</div>
+        </div>
+
+        <span class="blink-cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: SKILLS ===== -->
+  <div class="window" id="win-skills" style="width:500px;height:460px;top:80px;left:340px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-skills')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('skills')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('skills')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('skills')"></span>
+      </div>
+      <span class="window-title">skills_config.sys &mdash; System Configuration</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-skills')">
+      <div class="skills-tabs">
+        <button class="skills-tab active" onclick="switchSkillTab('instruments', this)">Instruments</button>
+        <button class="skills-tab" onclick="switchSkillTab('software', this)">Software</button>
+        <button class="skills-tab" onclick="switchSkillTab('domain', this)">Domain</button>
+      </div>
+
+      <div class="skill-group active" id="skills-instruments">
+        <div class="skill-entry">
+          <span class="skill-key">BRAVO_LIQUID</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar teal" style="width:95%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">HAMILTON_STAR</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar teal" style="width:90%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">LYNX_PLATFORM</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar teal" style="width:88%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">FLEXDROP_DISP</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar teal" style="width:85%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">DRAGONFLY_DISP</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar teal" style="width:82%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">INSTRON_MECH</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar teal" style="width:78%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+      </div>
+
+      <div class="skill-group" id="skills-software">
+        <div class="skill-entry">
+          <span class="skill-key">PYTHON</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:92%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">REACT_JS</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:80%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">MATLAB</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:85%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">SOLIDWORKS</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:78%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">AI_ML_PIPELINE</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:82%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">GPT4_INTEG</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:75%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">MINITAB</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:76%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">WEB_DEV</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar purple" style="width:82%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+      </div>
+
+      <div class="skill-group" id="skills-domain">
+        <div class="skill-entry">
+          <span class="skill-key">LAB_AUTOMATION</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar green" style="width:95%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">METHOD_DEV</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar green" style="width:90%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">BIOMEDICAL_ENG</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar green" style="width:88%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">HIGH_THROUGHPUT</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar green" style="width:90%"></div></div>
+          <span class="skill-level">expert</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">QC_WORKFLOWS</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar green" style="width:85%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+        <div class="skill-entry">
+          <span class="skill-key">CELL_CULTURE</span>
+          <span class="skill-eq">=</span>
+          <div class="skill-bar-container"><div class="skill-bar green" style="width:82%"></div></div>
+          <span class="skill-level">adv</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: PROJECTS ===== -->
+  <div class="window" id="win-projects" style="width:520px;height:440px;top:100px;left:200px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-projects')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('projects')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('projects')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('projects')"></span>
+      </div>
+      <span class="window-title">projects/ &mdash; File Manager</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-projects')">
+      <!-- Folder view -->
+      <div id="projects-folder-view">
+        <div class="folder-grid">
+          <div class="folder-file" onclick="openProject('lhml')">
+            <div class="file-icon py">.py</div>
+            <span class="file-name">liquid_handling_ml.py</span>
+          </div>
+          <div class="folder-file" onclick="openProject('vaccine')">
+            <div class="file-icon doc">.doc</div>
+            <span class="file-name">cancer_vaccine_r&d.doc</span>
+          </div>
+          <div class="folder-file" onclick="openProject('website')">
+            <div class="file-icon html">.html</div>
+            <span class="file-name">100xbio_website.html</span>
+          </div>
+          <div class="folder-file" onclick="openProject('suture')">
+            <div class="file-icon m">.m</div>
+            <span class="file-name">suture_analysis.m</span>
+          </div>
+          <div class="folder-file" onclick="openProject('wearable')">
+            <div class="file-icon pdf">.pdf</div>
+            <span class="file-name">wearable_patent.pdf</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project details -->
+      <div class="project-detail" id="proj-lhml">
+        <div class="project-back" onclick="backToFolder()">&larr; Back</div>
+        <h3>ML-Based Liquid Handling Classification</h3>
+        <p>Developed a machine learning classification pipeline to assess liquid handling quality across multiple automation platforms at Lila Sciences. The system analyzes dispensing parameters and identifies anomalies in real-time, improving QC throughput and reducing manual inspection time.</p>
+        <p>Integrated with Bravo and Hamilton platforms for inline quality assessment during high-throughput screening campaigns.</p>
+        <div style="margin-top: 12px;">
+          <span class="tag">Python</span>
+          <span class="tag">ML/AI</span>
+          <span class="tag">Bravo</span>
+          <span class="tag">Hamilton</span>
+          <span class="tag">QC</span>
+        </div>
+      </div>
+
+      <div class="project-detail" id="proj-vaccine">
+        <div class="project-back" onclick="backToFolder()">&larr; Back</div>
+        <h3>Cancer Vaccine R&D Pipeline</h3>
+        <p>Conducted cancer vaccine target validation experiments at 100XBIO/CreaGen. Designed and automated high-throughput workflows for R&D pipelines, enabling rapid iteration on experimental conditions.</p>
+        <p>Engineered 3D-printed custom cell culture inserts for specialized assay configurations, reducing lead time for prototype fixtures from weeks to days.</p>
+        <div style="margin-top: 12px;">
+          <span class="tag">Cell Culture</span>
+          <span class="tag">3D Printing</span>
+          <span class="tag">High-Throughput</span>
+          <span class="tag">R&D</span>
+        </div>
+      </div>
+
+      <div class="project-detail" id="proj-website">
+        <div class="project-back" onclick="backToFolder()">&larr; Back</div>
+        <h3>100XBIO Company Website</h3>
+        <p>Designed and developed the company website for 100XBIO/CreaGen from scratch. Built a modern, responsive site that communicated the startup's mission in cancer vaccine research and synthetic biology to potential investors and collaborators.</p>
+        <div style="margin-top: 12px;">
+          <span class="tag">Web Development</span>
+          <span class="tag">HTML/CSS</span>
+          <span class="tag">React</span>
+          <span class="tag">Design</span>
+        </div>
+      </div>
+
+      <div class="project-detail" id="proj-suture">
+        <div class="project-back" onclick="backToFolder()">&larr; Back</div>
+        <h3>Suture Anchor Mechanical Analysis</h3>
+        <p>At Teleflex Medical, conducted comprehensive MATLAB-based statistical analysis on soft tissue suture anchors. Analyzed mechanical testing data from Instron systems across 25+ prototype iterations.</p>
+        <p>The analysis pipeline identified key design parameters contributing to a 30% improvement in product quality metrics for the next-generation anchor design.</p>
+        <div style="margin-top: 12px;">
+          <span class="tag">MATLAB</span>
+          <span class="tag">Instron</span>
+          <span class="tag">Statistics</span>
+          <span class="tag">Prototyping</span>
+        </div>
+      </div>
+
+      <div class="project-detail" id="proj-wearable">
+        <div class="project-back" onclick="backToFolder()">&larr; Back</div>
+        <h3>Wearable Therapeutic Device (Patent)</h3>
+        <p>Invented and filed a patent for a wearable therapeutic device. The device integrates biomedical sensing with therapeutic delivery mechanisms, targeting improved patient outcomes through continuous monitoring and adaptive treatment.</p>
+        <div style="margin-top: 12px;">
+          <span class="tag">Patent</span>
+          <span class="tag">Wearable Tech</span>
+          <span class="tag">Biomedical</span>
+          <span class="tag">Innovation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: EDUCATION ===== -->
+  <div class="window" id="win-education" style="width:460px;height:400px;top:120px;left:360px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-education')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('education')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('education')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('education')"></span>
+      </div>
+      <span class="window-title">education.cert &mdash; Credential Viewer</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-education')">
+      <div class="cert-card">
+        <div class="cert-crest">NEU</div>
+        <div class="cert-degree">Master of Science in Bioengineering</div>
+        <div class="cert-school">Northeastern University, Boston, MA</div>
+        <div class="cert-dates">2021 &mdash; 2023</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-crest">RIT</div>
+        <div class="cert-degree">Bachelor of Science in Medical Electronics</div>
+        <div class="cert-school">Ramaiah Institute of Technology, Bangalore, India</div>
+        <div class="cert-dates">2017 &mdash; 2021</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: CONTACT ===== -->
+  <div class="window" id="win-contact" style="width:520px;height:360px;top:140px;left:300px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-contact')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('contact')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('contact')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('contact')"></span>
+      </div>
+      <span class="window-title">contact.sh &mdash; bash</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-contact')">
+      <div class="contact-terminal" id="contact-term">
+        <div><span class="ct-prompt">srusti@labos:~$ </span><span class="ct-command" id="contact-typewriter"></span><span class="blink-cursor" id="contact-cursor"></span></div>
+        <div id="contact-output" style="display:none;">
+          <br>
+          <div class="ct-output"># ==============================</div>
+          <div class="ct-output"># Contact Information</div>
+          <div class="ct-output"># ==============================</div>
+          <br>
+          <div><span class="ct-output">EMAIL&nbsp;&nbsp;&nbsp;= </span><a class="ct-link" href="mailto:sainsrusti@gmail.com">sainsrusti@gmail.com</a></div>
+          <div><span class="ct-output">LINKEDIN= </span><a class="ct-link" href="https://linkedin.com/in/srustibsain" target="_blank" rel="noopener">linkedin.com/in/srustibsain</a></div>
+          <div><span class="ct-output">GITHUB&nbsp;&nbsp;= </span><a class="ct-link" href="https://github.com/srustisain" target="_blank" rel="noopener">github.com/srustisain</a></div>
+          <br>
+          <div class="ct-output"># Ready to collaborate on</div>
+          <div class="ct-output"># lab automation, biotech, or ML.</div>
+          <br>
+          <div><span class="ct-prompt">srusti@labos:~$ </span><span class="blink-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: PATENT ===== -->
+  <div class="window" id="win-patent" style="width:440px;height:380px;top:90px;left:380px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-patent')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('patent')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('patent')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('patent')"></span>
+      </div>
+      <span class="window-title">patent.pdf &mdash; Document Viewer</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-patent')">
+      <div class="patent-viewer">
+        <div class="patent-header">
+          <div class="patent-icon">&#128220;</div>
+          <h3>Wearable Therapeutic Device</h3>
+          <div class="patent-subtitle">Patent Application</div>
+        </div>
+        <div class="patent-info">
+          <div><strong>INVENTOR:</strong> Srusti Sain</div>
+          <div><strong>TYPE:</strong> Utility Patent &mdash; Wearable Medical Device</div>
+          <div><strong>STATUS:</strong> Filed</div>
+          <div><strong>FIELD:</strong> Biomedical Engineering / Wearable Technology</div>
+          <br>
+          <div style="color:var(--text-secondary); line-height:1.7; font-family:var(--font-body); font-size:13px;">
+            A novel wearable therapeutic device integrating biomedical sensing capabilities with adaptive therapeutic delivery. The invention addresses continuous patient monitoring and real-time treatment adjustments through embedded sensor arrays and microcontroller-based feedback systems.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOW: README ===== -->
+  <div class="window" id="win-readme" style="width:500px;height:440px;top:50px;left:250px;">
+    <div class="window-titlebar" onmousedown="startDrag(event, 'win-readme')">
+      <div class="window-controls">
+        <span class="ctrl-close" onclick="closeWindow('readme')"></span>
+        <span class="ctrl-minimize" onclick="minimizeWindow('readme')"></span>
+        <span class="ctrl-maximize" onclick="maximizeWindow('readme')"></span>
+      </div>
+      <span class="window-title">README.md &mdash; Preview</span>
+    </div>
+    <div class="window-body" onmousedown="bringToFront('win-readme')">
+      <div class="readme-content">
+        <h1>Srusti Sain</h1>
+        <p>Biomedical engineer passionate about designing systems that make science move faster. Currently building lab automation infrastructure at <code>Lila Sciences</code> in Cambridge, MA.</p>
+
+        <h2>What I Do</h2>
+        <ul>
+          <li>Design and optimize automation workflows across <code>Bravo</code>, <code>Lynx</code>, <code>Hamilton</code>, <code>FlexDrop</code>, and <code>DragonFly</code> platforms</li>
+          <li>Build ML-based classification systems for liquid handling quality control</li>
+          <li>Develop React applications for internal lab tools</li>
+          <li>Write unit tests, QC workflows, and SOP documentation</li>
+        </ul>
+
+        <h2>Previously</h2>
+        <ul>
+          <li>R&D Engineer at <code>100XBIO/CreaGen</code> &mdash; cancer vaccine R&D, high-throughput automation, 3D-printed cell culture inserts</li>
+          <li>R&D Intern at <code>Teleflex Medical</code> &mdash; suture anchor prototyping, MATLAB analysis, 30% quality improvement</li>
+          <li>Teaching Assistant at <code>Northeastern University</code> &mdash; Biomedical Instrumentation & Biomaterials</li>
+        </ul>
+
+        <h2>Education</h2>
+        <ul>
+          <li><strong>MS Bioengineering</strong> &mdash; Northeastern University (2021-2023)</li>
+          <li><strong>BS Medical Electronics</strong> &mdash; Ramaiah Institute of Technology (2017-2021)</li>
+        </ul>
+
+        <h2>Quick Links</h2>
+        <ul>
+          <li><a href="https://linkedin.com/in/srustibsain" target="_blank" rel="noopener" style="color:var(--accent-teal);">LinkedIn</a></li>
+          <li><a href="https://github.com/srustisain" target="_blank" rel="noopener" style="color:var(--accent-teal);">GitHub</a></li>
+          <li><a href="mailto:sainsrusti@gmail.com" style="color:var(--accent-teal);">sainsrusti@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /desktop -->
+
+<!-- TASKBAR -->
+<div id="taskbar">
+  <button id="start-btn" onclick="toggleStartMenu()">
+    <span class="flask-icon">&#9883;</span>
+    <span>LabOS</span>
+  </button>
+  <div id="taskbar-windows"></div>
+  <div id="taskbar-right">
+    <span class="tray-icon" title="Network">&#9678;</span>
+    <span class="tray-icon" title="Lab Status">&#9879;</span>
+    <span id="taskbar-clock"></span>
+  </div>
+</div>
+
+<!-- START MENU -->
+<div id="start-menu">
+  <div class="menu-header">
+    <h3>LabOS v2.0</h3>
+    <p>Srusti Sain &mdash; Laboratory Workstation</p>
+  </div>
+  <div class="menu-item" onclick="openWindow('about'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#14B8A6,#0D9488);color:#fff;">SS</div>
+    <span class="mi-label">about_me.exe</span>
+  </div>
+  <div class="menu-item" onclick="openWindow('experience'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#34D399,#059669);color:#fff;">&gt;_</div>
+    <span class="mi-label">experience.log</span>
+  </div>
+  <div class="menu-item" onclick="openWindow('skills'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED);color:#fff;">{}</div>
+    <span class="mi-label">skills_config.sys</span>
+  </div>
+  <div class="menu-item" onclick="openWindow('projects'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;">&#128193;</div>
+    <span class="mi-label">projects/</span>
+  </div>
+  <div class="menu-item" onclick="openWindow('education'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;">&#127891;</div>
+    <span class="mi-label">education.cert</span>
+  </div>
+  <div class="menu-item" onclick="openWindow('contact'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#EC4899,#DB2777);color:#fff;">$_</div>
+    <span class="mi-label">contact.sh</span>
+  </div>
+  <div class="menu-item" onclick="openWindow('patent'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#F87171,#DC2626);color:#fff;">&#128220;</div>
+    <span class="mi-label">patent.pdf</span>
+  </div>
+  <div class="menu-item" onclick="openWindow('readme'); toggleStartMenu();">
+    <div class="mi-icon" style="background:linear-gradient(135deg,#6B7280,#4B5563);color:#fff;">MD</div>
+    <span class="mi-label">README.md</span>
+  </div>
+</div>
+
+<script>
+/* ===================================================================
+   LabOS v2.0 — Window Manager & Desktop Environment
+   =================================================================== */
+
+// ===== STATE =====
+let zCounter = 10;
+const windowState = {};
+const windowNames = {
+  about: 'about_me.exe',
+  experience: 'experience.log',
+  skills: 'skills_config.sys',
+  projects: 'projects/',
+  education: 'education.cert',
+  contact: 'contact.sh',
+  patent: 'patent.pdf',
+  readme: 'README.md'
+};
+
+// ===== BOOT SEQUENCE =====
+(function bootSequence() {
+  const lines = document.querySelectorAll('#boot-content .boot-line');
+  const bootScreen = document.getElementById('boot-screen');
+
+  lines.forEach((line, i) => {
+    setTimeout(() => {
+      line.classList.add('visible');
+    }, i * 400);
+  });
+
+  setTimeout(() => {
+    bootScreen.classList.add('fade-out');
+    setTimeout(() => {
+      bootScreen.style.display = 'none';
+      // Auto-open README on first load
+      openWindow('readme');
+    }, 800);
+  }, lines.length * 400 + 600);
+})();
+
+// ===== MOLECULAR PATTERN =====
+(function generateMolPattern() {
+  const container = document.getElementById('mol-pattern');
+  const nodes = [];
+  const count = 30;
+
+  for (let i = 0; i < count; i++) {
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    nodes.push({ x, y });
+
+    const dot = document.createElement('div');
+    dot.className = 'mol-node';
+    dot.style.left = x + '%';
+    dot.style.top = y + '%';
+    container.appendChild(dot);
+  }
+
+  // Connect nearby nodes
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 20) {
+        const line = document.createElement('div');
+        line.className = 'mol-line';
+        const angle = Math.atan2(
+          (nodes[j].y - nodes[i].y),
+          (nodes[j].x - nodes[i].x)
+        );
+        const length = dist;
+        line.style.left = nodes[i].x + '%';
+        line.style.top = nodes[i].y + '%';
+        line.style.width = length + '%';
+        line.style.transform = 'rotate(' + (angle * 180 / Math.PI) + 'deg)';
+        container.appendChild(line);
+      }
+    }
+  }
+})();
+
+// ===== CLOCK =====
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2, '0');
+  const m = now.getMinutes().toString().padStart(2, '0');
+  const s = now.getSeconds().toString().padStart(2, '0');
+  document.getElementById('taskbar-clock').textContent = h + ':' + m + ':' + s;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ===== ICON SELECTION =====
+function selectIcon(el) {
+  document.querySelectorAll('.desktop-icon').forEach(ic => ic.style.background = '');
+  el.style.background = 'rgba(20,184,166,0.15)';
+}
+
+// ===== WINDOW MANAGEMENT =====
+function openWindow(name) {
+  const win = document.getElementById('win-' + name);
+  if (!win) return;
+
+  // If minimized, restore
+  win.classList.remove('minimized');
+  win.classList.add('open');
+  bringToFront('win-' + name);
+  windowState[name] = 'open';
+  updateTaskbar();
+
+  // Trigger contact typewriter if opening contact
+  if (name === 'contact') {
+    triggerContactTypewriter();
+  }
+}
+
+function closeWindow(name) {
+  const win = document.getElementById('win-' + name);
+  if (!win) return;
+  win.classList.remove('open', 'maximized', 'minimized');
+  win.style.display = 'none';
+  delete windowState[name];
+  updateTaskbar();
+}
+
+function minimizeWindow(name) {
+  const win = document.getElementById('win-' + name);
+  if (!win) return;
+  win.classList.add('minimized');
+  windowState[name] = 'minimized';
+  updateTaskbar();
+}
+
+function maximizeWindow(name) {
+  const win = document.getElementById('win-' + name);
+  if (!win) return;
+  win.classList.toggle('maximized');
+  updateTaskbar();
+}
+
+function bringToFront(winId) {
+  zCounter++;
+  const win = document.getElementById(winId);
+  if (win) win.style.zIndex = zCounter;
+
+  // Update active state in taskbar
+  const name = winId.replace('win-', '');
+  document.querySelectorAll('.taskbar-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.name === name);
+  });
+}
+
+function updateTaskbar() {
+  const container = document.getElementById('taskbar-windows');
+  container.innerHTML = '';
+
+  for (const name in windowState) {
+    const item = document.createElement('div');
+    item.className = 'taskbar-item';
+    if (windowState[name] === 'open') item.classList.add('active');
+    item.dataset.name = name;
+    item.textContent = windowNames[name] || name;
+    item.onclick = function() {
+      const win = document.getElementById('win-' + name);
+      if (windowState[name] === 'minimized') {
+        win.classList.remove('minimized');
+        win.classList.add('open');
+        windowState[name] = 'open';
+        bringToFront('win-' + name);
+        updateTaskbar();
+      } else {
+        // Toggle minimize if clicking active
+        minimizeWindow(name);
+      }
+    };
+    container.appendChild(item);
+  }
+}
+
+// ===== DRAGGING =====
+let dragState = null;
+
+function startDrag(e, winId) {
+  // Only drag from titlebar, not controls
+  if (e.target.closest('.window-controls')) return;
+
+  const win = document.getElementById(winId);
+  if (!win || win.classList.contains('maximized')) return;
+
+  bringToFront(winId);
+
+  const rect = win.getBoundingClientRect();
+  dragState = {
+    win: win,
+    offsetX: e.clientX - rect.left,
+    offsetY: e.clientY - rect.top
+  };
+
+  e.preventDefault();
+}
+
+document.addEventListener('mousemove', function(e) {
+  if (!dragState) return;
+  const x = e.clientX - dragState.offsetX;
+  const y = e.clientY - dragState.offsetY;
+  dragState.win.style.left = Math.max(0, x) + 'px';
+  dragState.win.style.top = Math.max(0, y) + 'px';
+});
+
+document.addEventListener('mouseup', function() {
+  dragState = null;
+});
+
+// Touch support for mobile dragging
+document.addEventListener('touchmove', function(e) {
+  if (!dragState) return;
+  const touch = e.touches[0];
+  const x = touch.clientX - dragState.offsetX;
+  const y = touch.clientY - dragState.offsetY;
+  dragState.win.style.left = Math.max(0, x) + 'px';
+  dragState.win.style.top = Math.max(0, y) + 'px';
+  e.preventDefault();
+}, { passive: false });
+
+document.addEventListener('touchend', function() {
+  dragState = null;
+});
+
+// Add touch support to titlebars
+document.querySelectorAll('.window-titlebar').forEach(bar => {
+  bar.addEventListener('touchstart', function(e) {
+    const winId = bar.closest('.window').id;
+    if (e.target.closest('.window-controls')) return;
+    const win = document.getElementById(winId);
+    if (!win || win.classList.contains('maximized')) return;
+    bringToFront(winId);
+    const touch = e.touches[0];
+    const rect = win.getBoundingClientRect();
+    dragState = {
+      win: win,
+      offsetX: touch.clientX - rect.left,
+      offsetY: touch.clientY - rect.top
+    };
+  });
+});
+
+// ===== START MENU =====
+function toggleStartMenu() {
+  const menu = document.getElementById('start-menu');
+  menu.classList.toggle('open');
+}
+
+// Close start menu on outside click
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('start-menu');
+  const btn = document.getElementById('start-btn');
+  if (!menu.contains(e.target) && !btn.contains(e.target)) {
+    menu.classList.remove('open');
+  }
+});
+
+// ===== SKILLS TABS =====
+function switchSkillTab(tab, btn) {
+  document.querySelectorAll('.skill-group').forEach(g => g.classList.remove('active'));
+  document.querySelectorAll('.skills-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('skills-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== PROJECTS NAVIGATION =====
+function openProject(id) {
+  document.getElementById('projects-folder-view').style.display = 'none';
+  document.querySelectorAll('.project-detail').forEach(d => d.classList.remove('active'));
+  document.getElementById('proj-' + id).classList.add('active');
+}
+
+function backToFolder() {
+  document.getElementById('projects-folder-view').style.display = 'block';
+  document.querySelectorAll('.project-detail').forEach(d => d.classList.remove('active'));
+}
+
+// ===== CONTACT TYPEWRITER =====
+let contactTyped = false;
+
+function triggerContactTypewriter() {
+  if (contactTyped) return;
+  contactTyped = true;
+
+  const text = 'echo "Let\'s connect"';
+  const el = document.getElementById('contact-typewriter');
+  const output = document.getElementById('contact-output');
+  const cursor = document.getElementById('contact-cursor');
+  let i = 0;
+
+  function typeChar() {
+    if (i < text.length) {
+      el.textContent += text.charAt(i);
+      i++;
+      setTimeout(typeChar, 50 + Math.random() * 40);
+    } else {
+      // Done typing
+      setTimeout(() => {
+        cursor.style.display = 'none';
+        output.style.display = 'block';
+      }, 300);
+    }
+  }
+
+  setTimeout(typeChar, 500);
+}
+
+// ===== CLICK DESKTOP TO DESELECT =====
+document.getElementById('desktop').addEventListener('click', function(e) {
+  if (e.target === this || e.target.closest('.mol-pattern')) {
+    document.querySelectorAll('.desktop-icon').forEach(ic => ic.style.background = '');
+  }
+});
+
+// ===== WINDOW CLICK TO BRING TO FRONT =====
+document.querySelectorAll('.window').forEach(win => {
+  win.addEventListener('mousedown', function() {
+    bringToFront(win.id);
+  });
+});
+
+</script>
+</body>
+</html>
