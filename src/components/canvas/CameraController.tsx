@@ -5,8 +5,7 @@ import { useThree, useFrame } from "@react-three/fiber";
 import gsap from "gsap";
 import * as THREE from "three";
 import { useZoneStore } from "@/stores/zoneStore";
-import { HUB_CAMERA } from "@/data/portfolio";
-import { zonePositions } from "@/stores/zonePositions";
+import { zones, HUB_CAMERA } from "@/data/portfolio";
 
 export function CameraController() {
   const { camera } = useThree();
@@ -20,7 +19,6 @@ export function CameraController() {
   useFrame(({ pointer }) => {
     const store = useZoneStore.getState();
     if (!store.activeZone && !store.isTransitioning) {
-      // Smooth the pointer for silky parallax
       pointerSmooth.current.x = THREE.MathUtils.lerp(
         pointerSmooth.current.x,
         pointer.x,
@@ -46,22 +44,15 @@ export function CameraController() {
     }
   });
 
-  // Zone transitions via GSAP
+  // Zone transitions
   useEffect(() => {
     if (tweenRef.current) tweenRef.current.kill();
 
-    let targetPos: [number, number, number];
-    let targetLookAt: [number, number, number];
-
-    if (activeZone) {
-      // Fly to wherever the zone currently is
-      const pos = zonePositions[activeZone];
-      targetPos = [pos.x, pos.y, pos.z + 4];
-      targetLookAt = [pos.x, pos.y, pos.z];
-    } else {
-      targetPos = HUB_CAMERA.position;
-      targetLookAt = HUB_CAMERA.target;
-    }
+    const zone = zones.find((z) => z.id === activeZone);
+    const targetPos = zone
+      ? ([zone.cameraTarget[0], zone.cameraTarget[1], zone.cameraTarget[2] + 4] as [number, number, number])
+      : HUB_CAMERA.position;
+    const targetLookAt = zone ? zone.cameraTarget : HUB_CAMERA.target;
 
     lookTarget.current.set(...targetLookAt);
     setTransitioning(true);

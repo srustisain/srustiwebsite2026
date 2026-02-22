@@ -80,10 +80,7 @@ export default function Home() {
       <ThemeToggle />
 
       {tier !== "low" ? (
-        <>
-          <SceneCanvas />
-          <HubOverlay />
-        </>
+        <SceneCanvas />
       ) : (
         <MobileFallback />
       )}

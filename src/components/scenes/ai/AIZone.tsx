@@ -146,14 +146,14 @@ export function AIZone() {
 
   useFrame(() => {
     if (!groupRef.current) return;
-    const targetScale = isActive ? 1.3 : 0.5;
+    const targetScale = isActive ? 1.3 : 0.65;
     const s = THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, 0.05);
     groupRef.current.scale.setScalar(s);
     groupRef.current.visible = isActive || !activeZone;
   });
 
   return (
-    <group ref={groupRef} scale={0.5}>
+    <group ref={groupRef} scale={0.65}>
       <NeuralNetwork />
     </group>
   );
