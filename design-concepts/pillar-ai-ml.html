@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI &amp; Machine Learning | Srusti Sain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --purple: #A855F7;
+      --purple-dark: #7C3AED;
+      --purple-dim: rgba(168, 85, 247, 0.15);
+      --purple-glow: rgba(168, 85, 247, 0.5);
+      --purple-bright: #C084FC;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0C0617;
+      --bg-elevated: #130D25;
+      --bg-card: rgba(19, 13, 37, 0.75);
+      --bg-card-hover: rgba(30, 20, 55, 0.85);
+      --text: #F1E8FF;
+      --text-secondary: #B8A4D6;
+      --text-muted: #7B6B99;
+      --border: rgba(168, 85, 247, 0.12);
+      --border-active: rgba(168, 85, 247, 0.35);
+      --node-color: #A855F7;
+      --node-glow: rgba(168, 85, 247, 0.6);
+      --connection-color: rgba(168, 85, 247, 0.15);
+      --particle-color: #C084FC;
+      --code-bg: rgba(10, 5, 20, 0.9);
+      --badge-bg: rgba(168, 85, 247, 0.12);
+      --badge-text: #C084FC;
+      --achievement-bg: rgba(19, 13, 37, 0.9);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="light"] {
+      --bg: #FAF5FF;
+      --bg-elevated: #F3E8FF;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-card-hover: rgba(255, 255, 255, 0.95);
+      --text: #1E1035;
+      --text-secondary: #5B4A7A;
+      --text-muted: #8B7BAA;
+      --border: rgba(124, 58, 237, 0.15);
+      --border-active: rgba(124, 58, 237, 0.4);
+      --node-color: #7C3AED;
+      --node-glow: rgba(124, 58, 237, 0.4);
+      --connection-color: rgba(124, 58, 237, 0.12);
+      --particle-color: #7C3AED;
+      --code-bg: rgba(243, 232, 255, 0.95);
+      --badge-bg: rgba(124, 58, 237, 0.1);
+      --badge-text: #7C3AED;
+      --achievement-bg: rgba(255, 255, 255, 0.95);
+      --shadow: 0 8px 32px rgba(100, 60, 180, 0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      canvas { display: none !important; }
+    }
+
+    /* ===== THEME TOGGLE ===== */
+    .theme-toggle {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 200;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.6rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      line-height: 1;
+      transition: border-color var(--transition), background var(--transition), color var(--transition);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-active);
+      color: var(--purple);
+    }
+
+    [data-theme="dark"] .theme-toggle .icon-sun { display: inline; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    [data-theme="light"] .theme-toggle .icon-sun { display: none; }
+    [data-theme="light"] .theme-toggle .icon-moon { display: inline; }
+
+    /* ===== PILLAR CARD ===== */
+    .pillar-card {
+      position: relative;
+      width: 420px;
+      max-width: 95vw;
+      border-radius: 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: var(--shadow);
+    }
+
+    .pillar-card:hover {
+      border-color: var(--border-active);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow), 0 0 60px rgba(168, 85, 247, 0.08);
+    }
+
+    .pillar-card.expanded {
+      width: 700px;
+      max-width: 95vw;
+      cursor: default;
+      transform: none;
+    }
+
+    /* ===== CANVAS HEADER ===== */
+    .card-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      overflow: hidden;
+    }
+
+    .card-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1.5rem;
+      background: linear-gradient(to top, var(--bg-card) 10%, transparent 100%);
+    }
+
+    .pillar-icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.3rem;
+      filter: drop-shadow(0 0 8px var(--purple-glow));
+    }
+
+    .pillar-title {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .pillar-tagline {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    /* ===== EXPANDED CONTENT ===== */
+    .expanded-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .pillar-card.expanded .expanded-content {
+      max-height: 2000px;
+    }
+
+    .expanded-inner {
+      padding: 0 1.5rem 1.5rem;
+    }
+
+    /* ===== CLOSE BUTTON ===== */
+    .close-btn {
+      display: none;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 10;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      color: var(--text-secondary);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s, border-color 0.3s, color 0.3s;
+    }
+
+    .pillar-card.expanded .close-btn { opacity: 1; }
+    .close-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+    /* ===== SECTION HEADERS ===== */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--purple);
+      margin-bottom: 0.8rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+
+    .pillar-card.expanded .section-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-divider {
+      border: none;
+      height: 1px;
+      background: var(--border);
+      margin: 1.2rem 0;
+    }
+
+    /* ===== SKILLS ===== */
+    .skills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .skill-item {
+      opacity: 0;
+      transform: translateX(-16px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+
+    .pillar-card.expanded .skill-item {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+    }
+
+    .skill-name {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .skill-pct {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    .skill-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--purple-dim);
+      overflow: hidden;
+    }
+
+    .skill-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--purple-dark), var(--purple));
+      box-shadow: 0 0 12px var(--purple-glow);
+      width: 0%;
+      transition: width 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* ===== PROJECTS ===== */
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .project-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s, transform 0.5s, border-color 0.3s;
+    }
+
+    .pillar-card.expanded .project-card {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .project-card:hover {
+      border-color: var(--border-active);
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .project-name {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .project-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-deployed {
+      background: rgba(34, 197, 94, 0.12);
+      color: #4ADE80;
+      border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    [data-theme="light"] .badge-deployed {
+      background: rgba(22, 163, 74, 0.1);
+      color: #16A34A;
+      border-color: rgba(22, 163, 74, 0.3);
+    }
+
+    .badge-progress {
+      background: rgba(251, 191, 36, 0.12);
+      color: #FBBF24;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    [data-theme="light"] .badge-progress {
+      background: rgba(217, 119, 6, 0.1);
+      color: #D97706;
+      border-color: rgba(217, 119, 6, 0.3);
+    }
+
+    .project-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ===== CODE SNIPPET ===== */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.5s, transform 0.5s;
+    }
+
+    .pillar-card.expanded .code-block {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .code-block .kw { color: #C084FC; }
+    .code-block .fn { color: #A78BFA; }
+    .code-block .str { color: #34D399; }
+    .code-block .num { color: #FBBF24; }
+    .code-block .op { color: var(--text-muted); }
+    .code-block .cm { color: var(--text-muted); font-style: italic; }
+    .code-typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--purple);
+      animation: cursor-blink 0.8s step-end infinite;
+      vertical-align: text-bottom;
+      margin-left: 1px;
+    }
+
+    [data-theme="light"] .code-block .kw { color: #7C3AED; }
+    [data-theme="light"] .code-block .fn { color: #6D28D9; }
+    [data-theme="light"] .code-block .str { color: #059669; }
+    [data-theme="light"] .code-block .num { color: #D97706; }
+
+    @keyframes cursor-blink {
+      50% { opacity: 0; }
+    }
+
+    /* ===== ACHIEVEMENTS ===== */
+    .achievements-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .achievement {
+      flex: 1;
+      min-width: 100px;
+      background: var(--achievement-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 0.6rem;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.4s, transform 0.4s, border-color 0.3s;
+    }
+
+    .pillar-card.expanded .achievement {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .achievement:hover {
+      border-color: var(--border-active);
+    }
+
+    .achievement-value {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--purple);
+      text-shadow: 0 0 20px var(--purple-glow);
+    }
+
+    .achievement-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== STAGGER DELAYS ===== */
+    .pillar-card.expanded .skill-item:nth-child(1) { transition-delay: 0.1s; }
+    .pillar-card.expanded .skill-item:nth-child(2) { transition-delay: 0.18s; }
+    .pillar-card.expanded .skill-item:nth-child(3) { transition-delay: 0.26s; }
+    .pillar-card.expanded .skill-item:nth-child(4) { transition-delay: 0.34s; }
+    .pillar-card.expanded .skill-item:nth-child(5) { transition-delay: 0.42s; }
+
+    .pillar-card.expanded .project-card:nth-child(1) { transition-delay: 0.3s; }
+    .pillar-card.expanded .project-card:nth-child(2) { transition-delay: 0.45s; }
+
+    .pillar-card.expanded .code-block { transition-delay: 0.5s; }
+
+    .pillar-card.expanded .achievement:nth-child(1) { transition-delay: 0.55s; }
+    .pillar-card.expanded .achievement:nth-child(2) { transition-delay: 0.65s; }
+    .pillar-card.expanded .achievement:nth-child(3) { transition-delay: 0.75s; }
+
+    .pillar-card.expanded .section-label:nth-of-type(1) { transition-delay: 0.05s; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      body { padding: 1rem; }
+      .pillar-card, .pillar-card.expanded { width: 100%; }
+      .card-canvas-wrap { height: 200px; }
+      .pillar-title { font-size: 1.25rem; }
+      .achievements-row { flex-direction: column; }
+      .achievement { min-width: unset; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" aria-label="Toggle theme" onclick="toggleTheme()">
+    <span class="icon-sun">&#9788;</span>
+    <span class="icon-moon">&#9790;</span>
+  </button>
+
+  <!-- Pillar Card -->
+  <div class="pillar-card" id="pillarCard" onclick="expandCard(event)">
+
+    <!-- Close Button -->
+    <button class="close-btn" onclick="collapseCard(event)" aria-label="Close">&#10005;</button>
+
+    <!-- Neural Network Canvas -->
+    <div class="card-canvas-wrap">
+      <canvas id="neuralCanvas"></canvas>
+      <div class="canvas-overlay">
+        <div class="pillar-icon">&#129504;</div>
+        <div class="pillar-title">AI &amp; Machine Learning</div>
+        <div class="pillar-tagline">Neural networks &amp; LLMs for lab intelligence</div>
+      </div>
+    </div>
+
+    <!-- Expanded Content -->
+    <div class="expanded-content">
+      <div class="expanded-inner">
+
+        <!-- Skills -->
+        <div class="section-label">Core Skills</div>
+        <div class="skills-list">
+          <div class="skill-item">
+            <div class="skill-header">
+              <span class="skill-name">PyTorch / TensorFlow</span>
+              <span class="skill-pct" data-target="82">0%</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" data-width="82"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-header">
+              <span class="skill-name">LLMs &amp; NLP</span>
+              <span class="skill-pct" data-target="78">0%</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" data-width="78"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-header">
+              <span class="skill-name">Computer Vision</span>
+              <span class="skill-pct" data-target="75">0%</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-header">
+              <span class="skill-name">Predictive Modeling</span>
+              <span class="skill-pct" data-target="80">0%</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-header">
+              <span class="skill-name">Data Pipelines</span>
+              <span class="skill-pct" data-target="88">0%</span>
+            </div>
+            <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+          </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- Projects -->
+        <div class="section-label">Featured Projects</div>
+        <div class="projects-list">
+          <div class="project-card">
+            <div class="project-top">
+              <span class="project-name">LLM Protocol Generator</span>
+              <span class="project-badge badge-progress">In Progress</span>
+            </div>
+            <p class="project-desc">Scientists describe experiments in natural language; the system generates optimized automation protocols for liquid-handling robots.</p>
+          </div>
+          <div class="project-card">
+            <div class="project-top">
+              <span class="project-name">AI-Powered Protocol Optimization</span>
+              <span class="project-badge badge-deployed">Deployed</span>
+            </div>
+            <p class="project-desc">ML model predicting and preventing dispensing errors before they occur, reducing failed runs by 40%.</p>
+          </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- Code Snippet -->
+        <div class="section-label">Sample Code</div>
+        <div class="code-block" id="codeBlock"></div>
+
+        <hr class="section-divider">
+
+        <!-- Achievements -->
+        <div class="section-label">Achievements</div>
+        <div class="achievements-row">
+          <div class="achievement">
+            <div class="achievement-value" data-target="12" data-suffix="">0</div>
+            <div class="achievement-label">ML Models</div>
+          </div>
+          <div class="achievement">
+            <div class="achievement-value" data-target="94" data-suffix="%">0%</div>
+            <div class="achievement-label">Peak Accuracy</div>
+          </div>
+          <div class="achievement">
+            <div class="achievement-value" data-target="12" data-suffix="ms">0ms</div>
+            <div class="achievement-label">Inference</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===== THEME TOGGLE =====
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+}
+
+// ===== CARD EXPAND / COLLAPSE =====
+const card = document.getElementById('pillarCard');
+let isExpanded = false;
+let skillsAnimated = false;
+let codeTyped = false;
+let countersAnimated = false;
+
+function expandCard(e) {
+  if (isExpanded) return;
+  isExpanded = true;
+  card.classList.add('expanded');
+
+  // Animate skill bars after stagger
+  if (!skillsAnimated) {
+    skillsAnimated = true;
+    setTimeout(animateSkills, 300);
+  }
+
+  // Type the code snippet
+  if (!codeTyped) {
+    codeTyped = true;
+    setTimeout(typeCode, 600);
+  }
+
+  // Counter animation
+  if (!countersAnimated) {
+    countersAnimated = true;
+    setTimeout(animateCounters, 800);
+  }
+}
+
+function collapseCard(e) {
+  e.stopPropagation();
+  isExpanded = false;
+  card.classList.remove('expanded');
+
+  // Reset for re-expand
+  skillsAnimated = false;
+  codeTyped = false;
+  countersAnimated = false;
+
+  document.querySelectorAll('.skill-fill').forEach(el => el.style.width = '0%');
+  document.querySelectorAll('.skill-pct').forEach(el => el.textContent = '0%');
+  document.getElementById('codeBlock').innerHTML = '';
+
+  document.querySelectorAll('.achievement-value').forEach(el => {
+    const suffix = el.dataset.suffix || '';
+    el.textContent = '0' + suffix;
+  });
+}
+
+// ===== SKILL BAR ANIMATION =====
+function animateSkills() {
+  document.querySelectorAll('.skill-fill').forEach(fill => {
+    const w = fill.dataset.width;
+    fill.style.width = w + '%';
+  });
+
+  document.querySelectorAll('.skill-pct').forEach(pct => {
+    const target = parseInt(pct.dataset.target);
+    animateValue(pct, 0, target, 900, v => v + '%');
+  });
+}
+
+function animateValue(el, start, end, duration, fmt) {
+  const startTime = performance.now();
+  function tick(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const value = Math.round(start + (end - start) * eased);
+    el.textContent = fmt ? fmt(value) : value;
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ===== CODE TYPING EFFECT =====
+const codeLines = [
+  { tokens: [
+    { text: 'model', cls: '' },
+    { text: ' = ', cls: 'op' },
+    { text: 'ProtocolNet', cls: 'fn' },
+    { text: '(', cls: 'op' },
+    { text: 'layers', cls: '' },
+    { text: '=', cls: 'op' },
+    { text: '[', cls: 'op' },
+    { text: '128', cls: 'num' },
+    { text: ', ', cls: 'op' },
+    { text: '64', cls: 'num' },
+    { text: ', ', cls: 'op' },
+    { text: '32', cls: 'num' },
+    { text: ']', cls: 'op' },
+    { text: ')', cls: 'op' },
+  ]},
+  { tokens: [
+    { text: 'model', cls: '' },
+    { text: '.', cls: 'op' },
+    { text: 'train', cls: 'fn' },
+    { text: '(', cls: 'op' },
+    { text: 'lab_data', cls: '' },
+    { text: ', ', cls: 'op' },
+    { text: 'epochs', cls: '' },
+    { text: '=', cls: 'op' },
+    { text: '100', cls: 'num' },
+    { text: ')', cls: 'op' },
+  ]},
+  { tokens: [
+    { text: 'protocol', cls: '' },
+    { text: ' = ', cls: 'op' },
+    { text: 'model', cls: '' },
+    { text: '.', cls: 'op' },
+    { text: 'generate', cls: 'fn' },
+    { text: '(', cls: 'op' },
+    { text: '"NGS library prep"', cls: 'str' },
+    { text: ')', cls: 'op' },
+  ]},
+];
+
+function typeCode() {
+  const block = document.getElementById('codeBlock');
+  block.innerHTML = '<span class="code-typing-cursor"></span>';
+
+  let lineIdx = 0;
+  let tokenIdx = 0;
+  let charIdx = 0;
+
+  function typeNext() {
+    if (lineIdx >= codeLines.length) {
+      // Remove cursor when done
+      const cursor = block.querySelector('.code-typing-cursor');
+      if (cursor) cursor.remove();
+      return;
+    }
+
+    const line = codeLines[lineIdx];
+    const token = line.tokens[tokenIdx];
+    const char = token.text[charIdx];
+
+    // Insert character before cursor
+    const cursor = block.querySelector('.code-typing-cursor');
+    if (!cursor) return;
+
+    // Get or create span for current token
+    let spanId = `tok-${lineIdx}-${tokenIdx}`;
+    let span = document.getElementById(spanId);
+    if (!span) {
+      span = document.createElement('span');
+      span.id = spanId;
+      if (token.cls) span.className = token.cls;
+      block.insertBefore(span, cursor);
+    }
+    span.textContent += char;
+
+    charIdx++;
+    if (charIdx >= token.text.length) {
+      charIdx = 0;
+      tokenIdx++;
+      if (tokenIdx >= line.tokens.length) {
+        tokenIdx = 0;
+        lineIdx++;
+        if (lineIdx < codeLines.length) {
+          const br = document.createElement('br');
+          block.insertBefore(br, cursor);
+        }
+      }
+    }
+
+    const delay = char === '(' || char === ')' || char === ',' ? 60 : 30;
+    setTimeout(typeNext, delay);
+  }
+
+  typeNext();
+}
+
+// ===== COUNTER ANIMATION =====
+function animateCounters() {
+  document.querySelectorAll('.achievement-value').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    animateValue(el, 0, target, 1200, v => v + suffix);
+  });
+}
+
+// ===== NEURAL NETWORK CANVAS =====
+(function() {
+  const canvas = document.getElementById('neuralCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  let nodes = [];
+  let connections = [];
+  let particles = [];
+  let trainFlash = 0;
+
+  const layers = [4, 6, 8, 6, 3]; // network architecture
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    W = rect.width;
+    H = rect.height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildNetwork();
+  }
+
+  function buildNetwork() {
+    nodes = [];
+    connections = [];
+
+    const marginX = 50;
+    const marginY = 30;
+    const layerSpacing = (W - marginX * 2) / (layers.length - 1);
+
+    for (let l = 0; l < layers.length; l++) {
+      const count = layers[l];
+      const x = marginX + l * layerSpacing;
+      const nodeSpacing = (H - marginY * 2) / (count + 1);
+
+      for (let n = 0; n < count; n++) {
+        const y = marginY + nodeSpacing * (n + 1);
+        nodes.push({
+          x, y,
+          layer: l,
+          radius: 4 + Math.random() * 2,
+          pulse: Math.random() * Math.PI * 2,
+          pulseSpeed: 0.02 + Math.random() * 0.03,
+          activation: 0,
+          activationDecay: 0.97
+        });
+      }
+    }
+
+    // Build connections between adjacent layers
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = 0; j < nodes.length; j++) {
+        if (nodes[j].layer === nodes[i].layer + 1) {
+          connections.push({
+            from: i,
+            to: j,
+            weight: 0.3 + Math.random() * 0.7
+          });
+        }
+      }
+    }
+  }
+
+  function spawnParticle() {
+    if (connections.length === 0) return;
+    const conn = connections[Math.floor(Math.random() * connections.length)];
+    const from = nodes[conn.from];
+    const to = nodes[conn.to];
+    particles.push({
+      ox: from.x,
+      oy: from.y,
+      x: from.x,
+      y: from.y,
+      tx: to.x,
+      ty: to.y,
+      progress: 0,
+      speed: 0.008 + Math.random() * 0.012,
+      toIdx: conn.to
+    });
+  }
+
+  function getColor(prop) {
+    return getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+  }
+
+  let frame = 0;
+
+  function draw() {
+    frame++;
+    ctx.clearRect(0, 0, W, H);
+
+    const nodeColor = getColor('--node-color');
+    const nodeGlow = getColor('--node-glow');
+    const connColor = getColor('--connection-color');
+    const particleColor = getColor('--particle-color');
+
+    // Training flash
+    if (trainFlash > 0) {
+      ctx.fillStyle = `rgba(168, 85, 247, ${trainFlash * 0.06})`;
+      ctx.fillRect(0, 0, W, H);
+      trainFlash *= 0.95;
+      if (trainFlash < 0.01) trainFlash = 0;
+    }
+
+    // Randomly trigger training flash
+    if (Math.random() < 0.002) {
+      trainFlash = 1;
+      // Activate all nodes
+      nodes.forEach(n => n.activation = 0.8 + Math.random() * 0.2);
+    }
+
+    // Draw connections
+    connections.forEach(conn => {
+      const from = nodes[conn.from];
+      const to = nodes[conn.to];
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.strokeStyle = connColor;
+      ctx.lineWidth = conn.weight * 0.8;
+      ctx.stroke();
+    });
+
+    // Update and draw particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.progress += p.speed;
+
+      if (p.progress >= 1) {
+        nodes[p.toIdx].activation = 1;
+        particles.splice(i, 1);
+        continue;
+      }
+
+      const px = p.ox + (p.tx - p.ox) * p.progress;
+      const py = p.oy + (p.ty - p.oy) * p.progress;
+
+      // Glow trail
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(168, 85, 247, ${0.15 * (1 - p.progress)})`;
+      ctx.fill();
+
+      // Core particle
+      ctx.beginPath();
+      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = particleColor;
+      ctx.shadowColor = particleColor;
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // Draw nodes
+    nodes.forEach(node => {
+      node.pulse += node.pulseSpeed;
+      node.activation *= node.activationDecay;
+
+      const basePulse = 0.4 + Math.sin(node.pulse) * 0.15;
+      const glow = Math.max(basePulse, node.activation);
+      const r = node.radius * (1 + node.activation * 0.5);
+
+      // Outer glow
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, r + 6 * glow, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(168, 85, 247, ${glow * 0.15})`;
+      ctx.fill();
+
+      // Node
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = nodeColor;
+      ctx.globalAlpha = 0.4 + glow * 0.6;
+      ctx.shadowColor = nodeGlow;
+      ctx.shadowBlur = 12 * glow;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+    });
+
+    // Spawn particles
+    if (frame % 3 === 0) spawnParticle();
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+</script>
+</body>
+</html>
