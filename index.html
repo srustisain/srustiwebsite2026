@@ -1,0 +1,5241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Srusti Sain — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ========== RESET & BASE ========== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #A8882E;
+    --tan: #9A505C;
+    --cyan: #B8A880;
+    --bg: #0A0A08;
+    --bg-light: #FAF8F5;
+    --text: #F5F0E8;
+    --text-light: #1A1814;
+    --muted: #8A8278;
+    --muted-light: #5A5550;
+    --subtle: #555048;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --panel-count: 6;
+  }
+
+  html { scroll-behavior: auto; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    height: calc(var(--panel-count) * 100vh);
+    transition: background 0.6s ease, color 0.6s ease;
+  }
+
+  body.light-mode {
+    --green: #7A6518;
+    --tan: #7A3448;
+    --cyan: #6B5B38;
+    --bg: #FAF8F5;
+    --text: #1A1814;
+    --muted: #4A4540;
+    --subtle: #706B60;
+    --glass: rgba(0,0,0,0.05);
+    --glass-border: rgba(0,0,0,0.12);
+  }
+
+  /* ========== STICKY WRAPPER ========== */
+  .sticky-wrapper {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ========== PANELS CONTAINER ========== */
+  .panels {
+    display: flex;
+    height: 100vh;
+    will-change: transform;
+  }
+
+  .panel {
+    min-width: 100vw;
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ========== DOT GRID BACKGROUND ========== */
+  .dot-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body.light-mode .dot-grid {
+    background-image: radial-gradient(circle, rgba(0,0,0,0.04) 1px, transparent 1px);
+  }
+
+  /* ========== WATERMARK NUMBERS ========== */
+  .watermark {
+    position: absolute;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30vw;
+    font-weight: 700;
+    opacity: 0.03;
+    color: #fff;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    line-height: 1;
+  }
+
+  body.light-mode .watermark {
+    color: #000;
+  }
+
+  /* ========== PANEL 1: NAME ========== */
+  .panel-name {
+    justify-content: flex-start;
+    padding-left: 10vw;
+  }
+
+  .hero-canvas {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 55%;
+    height: 100%;
+    z-index: 1;
+    cursor: pointer;
+  }
+
+  .panel-name .name-block {
+    position: relative;
+    z-index: 2;
+  }
+
+  .panel-name .first-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15vw;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    transition: color 0.6s ease;
+  }
+
+  .panel-name .last-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15vw;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--green), var(--tan), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+
+  .name-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 24px;
+    transition: color 0.6s ease;
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 4vh;
+    left: 10vw;
+    z-index: 2;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.6s ease;
+  }
+
+  .scroll-indicator .arrow {
+    display: inline-block;
+    animation: arrowBounce 1.5s ease-in-out infinite;
+  }
+
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(8px); }
+  }
+
+  /* ========== PANEL 2: PORTRAIT + INTRO ========== */
+  .panel-intro {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+  }
+
+  .intro-left {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .intro-left .watermark {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .photo-frame-outer {
+    width: min(40vh, 350px);
+    height: min(40vh, 350px);
+    border-radius: 50%;
+    padding: 4px;
+    position: relative;
+    z-index: 2;
+    background: conic-gradient(var(--green), var(--tan), var(--cyan), var(--green));
+    animation: rotateGradient 8s linear infinite;
+  }
+
+  @keyframes rotateGradient {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .photo-frame-inner-wrapper {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    animation: rotateGradientReverse 8s linear infinite;
+    overflow: hidden;
+  }
+
+  @keyframes rotateGradientReverse {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(-360deg); }
+  }
+
+  .photo-frame-dashed {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px dashed transparent;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.6s ease;
+  }
+
+  .photo-frame-inner {
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: #1A1A1A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color 0.6s ease, background 0.6s ease;
+  }
+
+  .photo-frame-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  body.light-mode .photo-frame-inner {
+    border-color: rgba(0,0,0,0.15);
+    background: #E8E8E8;
+  }
+
+  .photo-initials {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 4px;
+    transition: color 0.6s ease;
+  }
+
+  .intro-right {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6vh 10vw 6vh 0;
+    position: relative;
+    z-index: 2;
+    overflow-y: auto;
+  }
+
+  .intro-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--subtle);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 24px;
+    transition: color 0.6s ease;
+  }
+
+  .intro-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #E0E0E0;
+    max-width: 520px;
+    transition: color 0.6s ease;
+  }
+
+  body.light-mode .intro-text {
+    color: #333;
+  }
+
+  .intro-text .accent-green { color: var(--green); font-weight: 500; }
+  .intro-text .accent-tan { color: var(--tan); font-weight: 500; }
+  .intro-text .accent-cyan { color: var(--cyan); font-weight: 500; }
+
+  .intro-dots {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+    margin-bottom: 20px;
+  }
+
+  .intro-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .intro-dots .dot-green { background: var(--green); }
+  .intro-dots .dot-tan { background: var(--tan); }
+  .intro-dots .dot-cyan { background: var(--cyan); }
+
+  .intro-explore {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--subtle);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transition: color 0.6s ease;
+  }
+
+  /* ========== ZONE PANELS (3, 4, 5) - TIMELINE LAYOUT ========== */
+  .zone-panel {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .zone-top {
+    height: 30%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8vw;
+    position: relative;
+    z-index: 2;
+    gap: 4vw;
+  }
+
+  .zone-top-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .zone-top-visual {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+  }
+
+  .zone-visual-bg {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.85;
+  }
+
+  /* ========== MINI WELL PLATE ========== */
+  .mini-well-plate {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 3px;
+    width: 300px;
+    aspect-ratio: 12 / 8;
+    position: relative;
+  }
+
+  .mini-well {
+    border-radius: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    aspect-ratio: 1;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  body.light-mode .mini-well {
+    background: rgba(0,0,0,0.03);
+    border-color: rgba(0,0,0,0.06);
+  }
+
+  .mini-well:hover {
+    transform: scale(1.5);
+    z-index: 5;
+    background: rgba(168,136,46,0.4) !important;
+    border-color: var(--green) !important;
+    box-shadow: 0 0 12px rgba(168,136,46,0.6);
+  }
+
+  .mini-well.filled {
+    background: var(--green);
+    border-color: rgba(168,136,46,0.5);
+    box-shadow: 0 0 6px rgba(168,136,46,0.3);
+  }
+
+  .mini-well.dispensing {
+    animation: dispense 0.5s ease forwards;
+  }
+
+  @keyframes dispense {
+    0% { background: rgba(168,136,46,0); transform: scale(1); }
+    40% { transform: scale(1.3); background: rgba(168,136,46,0.8); }
+    100% { background: rgba(168,136,46,0.6); border-color: rgba(168,136,46,0.5); box-shadow: 0 0 8px rgba(168,136,46,0.35); transform: scale(1); }
+  }
+
+  /* Pipette indicator */
+  .pipette-indicator {
+    position: absolute;
+    width: 4px;
+    height: 20px;
+    background: linear-gradient(180deg, rgba(168,136,46,0.8), rgba(168,136,46,0.2));
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 10;
+    transition: left 0.15s ease, top 0.15s ease;
+    filter: drop-shadow(0 0 4px rgba(168,136,46,0.5));
+  }
+
+  .pipette-indicator::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: droplet 0.8s ease-in-out infinite;
+  }
+
+  @keyframes droplet {
+    0%, 100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 0.5; transform: translateX(-50%) translateY(4px); }
+  }
+
+  /* ========== MINI NEURAL NETWORK ========== */
+  .mini-neural-net {
+    width: 280px;
+    height: 200px;
+    cursor: pointer;
+  }
+
+  .mini-nn-node {
+    stroke-width: 2;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .mini-nn-node:hover {
+    r: 10;
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+
+  .mini-nn-edge {
+    stroke: rgba(154,80,92,0.3);
+    stroke-width: 1;
+    transition: stroke 0.3s ease, stroke-width 0.3s ease;
+  }
+
+  .mini-nn-edge.active-edge {
+    stroke: var(--tan);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 3px rgba(154,80,92,0.5));
+  }
+
+  /* Traveling signal along edges */
+  .nn-signal {
+    fill: var(--tan);
+    filter: drop-shadow(0 0 4px rgba(154,80,92,0.8));
+  }
+
+  /* ========== MINI EEG WAVEFORM ========== */
+  .mini-eeg-container {
+    position: relative;
+    width: 300px;
+    height: 160px;
+    cursor: crosshair;
+  }
+
+  .mini-eeg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mini-eeg-wave {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+
+  .mini-eeg-wave-1 { stroke: #8A7A50; }
+  .mini-eeg-wave-2 { stroke: #904050; opacity: 0.95; }
+  .mini-eeg-wave-3 { stroke: #7A3040; opacity: 0.85; }
+
+  .eeg-cursor-line {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: rgba(255,255,255,0.3);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  body.light-mode .eeg-cursor-line {
+    background: rgba(0,0,0,0.2);
+  }
+
+  .mini-eeg-container:hover .eeg-cursor-line {
+    opacity: 1;
+  }
+
+  .eeg-readout {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.5rem;
+    color: var(--cyan);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    text-shadow: 0 0 6px rgba(184,168,128,0.5);
+  }
+
+  .mini-eeg-container:hover .eeg-readout {
+    opacity: 1;
+  }
+
+  .eeg-channel-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    fill: rgba(184,168,128,0.3);
+  }
+
+  .eeg-baseline {
+    stroke: rgba(184,168,128,0.06);
+    stroke-width: 0.5;
+    stroke-dasharray: 3 6;
+  }
+
+  .zone-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    transition: color 0.6s ease;
+  }
+
+  .zone-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 3.5vw;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .zone-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+    transition: color 0.6s ease;
+  }
+
+  .skill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .skill-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    color: var(--muted);
+    backdrop-filter: blur(8px);
+    transition: color 0.6s ease, background 0.6s ease, border-color 0.6s ease;
+  }
+
+  /* ========== TIMELINE SECTION ========== */
+  .zone-bottom {
+    height: 70%;
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+  }
+
+  .timeline-container {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  /* The main timeline horizontal line */
+  .timeline-line {
+    position: absolute;
+    top: 42%;
+    left: 8vw;
+    right: 8vw;
+    height: 2px;
+    transform: translateY(-50%);
+  }
+
+  .timeline-line-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 1px;
+  }
+
+  /* Dashed overlay for motion feel */
+  .timeline-line-dashed {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat-x;
+    background-size: 16px 2px;
+    animation: dashFlow 1.2s linear infinite;
+  }
+
+  @keyframes dashFlow {
+    0% { background-position: 0 0; }
+    100% { background-position: 32px 0; }
+  }
+
+  /* Arrow at end of timeline */
+  .timeline-arrow {
+    position: absolute;
+    top: 42%;
+    right: 8vw;
+    transform: translateY(-50%);
+    z-index: 3;
+  }
+
+  .timeline-arrow svg {
+    width: 20px;
+    height: 20px;
+    opacity: 0.5;
+  }
+
+  /* Particle canvas overlay */
+  .timeline-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    clip-path: inset(0);
+  }
+
+  /* Timeline nodes */
+  .timeline-nodes {
+    position: absolute;
+    top: 42%;
+    left: 8vw;
+    right: 8vw;
+    height: 0;
+    display: flex;
+    justify-content: space-around;
+    z-index: 4;
+  }
+
+  .timeline-node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Nodes sit on the 0-height line at 50% of zone-bottom */
+  }
+
+  .node-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    position: relative;
+    z-index: 5;
+    flex-shrink: 0;
+    /* Center the dot on the timeline line */
+    margin-top: -7px;
+  }
+
+  .dot-pulse-ring {
+    animation: dotPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(2.2); opacity: 0; }
+  }
+
+  /* Cards above/below the timeline */
+  .node-card {
+    position: absolute;
+    width: 340px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 24px;
+    transition: background 0.6s ease, border-color 0.6s ease;
+  }
+
+  .node-card-above {
+    bottom: 22px;
+  }
+
+  .node-card-below {
+    top: 22px;
+  }
+
+  /* Triangle pointers */
+  .node-card-above::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid var(--glass-border);
+  }
+
+  .node-card-below::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid var(--glass-border);
+  }
+
+  .card-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 10px;
+  }
+
+  .badge-deployed {
+    background: rgba(168,136,46,0.12);
+    color: var(--green);
+    border: 1px solid rgba(168,136,46,0.25);
+  }
+
+  .badge-published {
+    background: rgba(184,168,128,0.12);
+    color: var(--cyan);
+    border: 1px solid rgba(184,168,128,0.25);
+  }
+
+  .badge-progress {
+    background: rgba(154,80,92,0.12);
+    color: var(--tan);
+    border: 1px solid rgba(154,80,92,0.25);
+  }
+
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+    transition: color 0.6s ease;
+  }
+
+  .card-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 14px;
+    transition: color 0.6s ease;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .card-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: var(--subtle);
+    transition: color 0.6s ease, background 0.6s ease, border-color 0.6s ease;
+  }
+
+  body.light-mode .card-tag {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.08);
+  }
+
+  /* ========== LAB PANEL TIMELINE (7 nodes, tighter spacing) ========== */
+  [data-zone="lab"] .timeline-nodes {
+    left: 1vw;
+    right: 1vw;
+  }
+  [data-zone="lab"] .timeline-line {
+    left: 1vw;
+    right: 1vw;
+  }
+  [data-zone="lab"] .timeline-arrow {
+    right: 1vw;
+  }
+  /* Prevent first/last lab cards from overflowing the panel edges */
+  [data-zone="lab"] .timeline-node:last-child .node-card {
+    left: auto;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  [data-zone="lab"] .timeline-node:first-child .node-card {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* ========== COMPACT LAB TIMELINE CARDS ========== */
+  .lab-compact {
+    width: 155px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .lab-compact .card-title {
+    font-size: 0.68rem;
+    margin-bottom: 0;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+  }
+
+  .lab-compact .card-anim {
+    display: block;
+    margin: 0 auto 8px;
+    border-radius: 8px;
+    background: rgba(168,136,46,0.04);
+    border: 1px solid rgba(168,136,46,0.08);
+  }
+
+  .lab-compact:hover .card-anim {
+    border-color: rgba(168,136,46,0.2);
+    background: rgba(168,136,46,0.08);
+    box-shadow: 0 0 16px rgba(168,136,46,0.15);
+  }
+
+  .lab-compact:hover {
+    border-color: rgba(168,136,46,0.2);
+    transform: translateX(-50%) translateY(-4px);
+    transition: all 0.3s ease;
+  }
+
+  .node-card-above.lab-compact:hover {
+    transform: translateX(-50%) translateY(-4px);
+  }
+
+  .node-card-below.lab-compact:hover {
+    transform: translateX(-50%) translateY(4px);
+  }
+
+  /* Responsive compact cards */
+  @media (max-width: 900px) {
+    .lab-compact {
+      width: 120px;
+      padding: 8px 6px;
+    }
+    .lab-compact .card-title {
+      font-size: 0.58rem;
+    }
+    .lab-compact .card-anim {
+      width: 80px;
+      height: 55px;
+    }
+  }
+
+  /* ========== AI RICH CARDS ========== */
+  .ai-rich {
+    width: 240px;
+    padding: 14px;
+  }
+
+  .ai-rich .card-title {
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+
+  .ai-rich .card-anim-wide {
+    display: block;
+    width: 100%;
+    height: 70px;
+    border-radius: 8px;
+    background: rgba(154,80,92,0.04);
+    border: 1px solid rgba(154,80,92,0.08);
+    margin-bottom: 10px;
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+
+  .ai-rich:hover .card-anim-wide {
+    border-color: rgba(154,80,92,0.2);
+    background: rgba(154,80,92,0.08);
+    box-shadow: 0 0 16px rgba(154,80,92,0.15);
+  }
+
+  .ai-rich:hover {
+    transform: translateX(-50%) translateY(-4px);
+    transition: all 0.3s ease;
+  }
+
+  .node-card-below.ai-rich:hover {
+    transform: translateX(-50%) translateY(4px);
+  }
+
+  .badge-award {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(154,80,92,0.15));
+    color: #C9A000;
+    border: 1px solid rgba(255,215,0,0.3);
+    text-shadow: 0 0 8px rgba(255,215,0,0.3);
+  }
+
+  .card-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .card-github:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+    color: var(--text);
+  }
+
+  body.light-mode .card-github {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.1);
+  }
+
+  body.light-mode .card-github:hover {
+    background: rgba(0,0,0,0.08);
+    border-color: rgba(0,0,0,0.2);
+  }
+
+  .card-github svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  /* Neuro panel: bring 2 nodes closer together */
+  [data-zone="neuro"] .timeline-nodes {
+    left: 20vw;
+    right: 20vw;
+  }
+  [data-zone="neuro"] .timeline-line {
+    left: 20vw;
+    right: 20vw;
+  }
+
+  /* ========== NEURO RICH CARDS ========== */
+  .neuro-rich {
+    width: 280px;
+    padding: 14px;
+  }
+
+  .neuro-rich .card-title {
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+
+  .neuro-rich .card-anim-wide {
+    display: block;
+    width: 100%;
+    height: 70px;
+    border-radius: 8px;
+    background: rgba(184,168,128,0.04);
+    border: 1px solid rgba(184,168,128,0.08);
+    margin-bottom: 10px;
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+
+  .neuro-rich:hover .card-anim-wide {
+    border-color: rgba(184,168,128,0.2);
+    background: rgba(184,168,128,0.08);
+    box-shadow: 0 0 16px rgba(184,168,128,0.15);
+  }
+
+  .neuro-rich:hover {
+    transform: translateX(-50%) translateY(-4px);
+    transition: all 0.3s ease;
+  }
+
+  .node-card-below.neuro-rich:hover {
+    transform: translateX(-50%) translateY(4px);
+  }
+
+  .badge-patent {
+    background: rgba(184,168,128,0.12);
+    color: var(--cyan);
+    border: 1px solid rgba(184,168,128,0.25);
+  }
+
+  .badge-quarterfinalist {
+    background: linear-gradient(135deg, rgba(184,168,128,0.12), rgba(180,100,112,0.12));
+    color: #904050;
+    border: 1px solid rgba(180,100,112,0.25);
+  }
+
+  /* ========== PANEL 6: IMPACT ========== */
+  .panel-impact {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6vh 6vw;
+  }
+
+  .impact-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 4vw;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 6vh;
+    position: relative;
+    z-index: 2;
+    transition: color 0.6s ease;
+  }
+
+  .impact-columns {
+    display: flex;
+    gap: 3vw;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1100px;
+    justify-content: center;
+  }
+
+  .impact-col {
+    flex: 1;
+    max-width: 320px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.6s ease, border-color 0.6s ease;
+  }
+
+  .impact-col::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+  }
+
+  .impact-col-green::before { background: var(--green); }
+  .impact-col-tan::before { background: var(--tan); }
+  .impact-col-cyan::before { background: var(--cyan); }
+
+  .impact-col-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    transition: color 0.6s ease;
+  }
+
+  .impact-col-green .impact-col-label { color: var(--green); }
+  .impact-col-tan .impact-col-label { color: var(--tan); }
+  .impact-col-cyan .impact-col-label { color: var(--cyan); }
+
+  .impact-stat {
+    margin-bottom: 22px;
+  }
+
+  .impact-stat:last-child {
+    margin-bottom: 0;
+  }
+
+  .impact-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+    transition: color 0.6s ease;
+  }
+
+  .impact-col-green .impact-number { color: var(--green); }
+  .impact-col-tan .impact-number { color: var(--tan); }
+  .impact-col-cyan .impact-number { color: var(--cyan); }
+
+  .impact-stat-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2px;
+    transition: color 0.6s ease;
+  }
+
+  /* ========== PROGRESS BAR ========== */
+  .progress-bar-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    z-index: 1000;
+    transition: background 0.6s ease;
+  }
+
+  body.light-mode .progress-bar-container {
+    background: rgba(0,0,0,0.08);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--tan), var(--cyan));
+    transition: width 0.05s linear;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .progress-dots {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 1001;
+    display: flex;
+    pointer-events: none;
+  }
+
+  .progress-dot {
+    position: absolute;
+    bottom: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    transform: translateX(-50%);
+    transition: background 0.6s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  body.light-mode .progress-dot {
+    border-color: rgba(0,0,0,0.2);
+  }
+
+  .progress-dot.active {
+    border-color: #fff;
+    box-shadow: 0 0 6px rgba(255,255,255,0.3);
+  }
+
+  body.light-mode .progress-dot.active {
+    border-color: #333;
+    box-shadow: 0 0 6px rgba(0,0,0,0.15);
+  }
+
+  /* ========== THEME TOGGLE ========== */
+  .theme-toggle {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1002;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  body.light-mode .theme-toggle {
+    border-color: rgba(0,0,0,0.1);
+    background: rgba(0,0,0,0.05);
+  }
+
+  .theme-toggle:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  body.light-mode .theme-toggle:hover {
+    background: rgba(0,0,0,0.08);
+    border-color: rgba(0,0,0,0.2);
+  }
+
+  .theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+    transition: stroke 0.6s ease;
+  }
+
+  .theme-toggle .icon-sun { display: none; }
+  .theme-toggle .icon-moon { display: block; }
+  body.light-mode .theme-toggle .icon-sun { display: block; }
+  body.light-mode .theme-toggle .icon-moon { display: none; }
+
+  /* ========== CONCEPT LABEL ========== */
+  .concept-label {
+    position: fixed;
+    bottom: 18px;
+    left: 24px;
+    z-index: 1002;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--subtle);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.6s ease;
+  }
+
+  /* ========== PANEL VISIBILITY / OPACITY ========== */
+  .panel-content {
+    opacity: 0.4;
+    transform: translateY(0);
+    transition: opacity 0.6s ease;
+  }
+
+  .panel.visible .panel-content {
+    opacity: 1;
+  }
+
+  /* Timeline cards stagger */
+  .panel.visible .timeline-node:nth-child(1) .node-card { animation: cardReveal 0.6s ease 0.15s both; }
+  .panel.visible .timeline-node:nth-child(2) .node-card { animation: cardReveal 0.6s ease 0.3s both; }
+  .panel.visible .timeline-node:nth-child(3) .node-card { animation: cardReveal 0.6s ease 0.45s both; }
+  .panel.visible .timeline-node:nth-child(4) .node-card { animation: cardReveal 0.6s ease 0.6s both; }
+  .panel.visible .timeline-node:nth-child(5) .node-card { animation: cardReveal 0.6s ease 0.75s both; }
+  .panel.visible .timeline-node:nth-child(6) .node-card { animation: cardReveal 0.6s ease 0.9s both; }
+  .panel.visible .timeline-node:nth-child(7) .node-card { animation: cardReveal 0.6s ease 1.05s both; }
+
+  @keyframes cardReveal {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ========== MOBILE: VERTICAL SCROLL LAYOUT ========== */
+  @media (max-width: 768px) {
+    /* Kill horizontal scroll — go vertical */
+    body {
+      height: auto !important;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .sticky-wrapper {
+      position: relative !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .panels {
+      display: flex;
+      flex-direction: column !important;
+      height: auto !important;
+      transform: none !important;
+    }
+
+    .panel {
+      min-width: 100vw;
+      width: 100vw;
+      min-height: auto;
+      height: auto !important;
+      overflow: visible !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+    }
+
+    /* Progress bar hidden on mobile */
+    .progress-bar-container { display: none; }
+
+    /* ── PANEL 1: NAME ── */
+    .panel-name {
+      min-height: 100vh;
+      padding: 12vh 6vw 6vh !important;
+      display: flex;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+    }
+
+    .panel-name .name-block {
+      z-index: 2;
+      order: 1;
+    }
+
+    .panel-name .first-name,
+    .panel-name .last-name {
+      font-size: 18vw;
+    }
+
+    .name-subtitle {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      margin-top: 16px;
+    }
+
+    .hero-canvas {
+      width: 100%;
+      height: 45vh;
+      position: relative !important;
+      right: auto;
+      top: auto;
+      order: 2;
+    }
+
+    .panel-name .dot-grid { order: 0; }
+
+    .scroll-indicator {
+      left: 6vw;
+      position: relative !important;
+      bottom: auto;
+      order: 3;
+      margin-top: 16px;
+      padding-bottom: 4vh;
+    }
+
+    /* ── PANEL 2: INTRO ── */
+    .panel-intro {
+      flex-direction: column !important;
+      padding: 0 !important;
+      min-height: auto;
+    }
+
+    .intro-left {
+      width: 100% !important;
+      height: auto !important;
+      padding: 8vh 6vw 4vh !important;
+    }
+
+    .photo-frame-outer {
+      width: min(50vw, 250px);
+      height: min(50vw, 250px);
+    }
+
+    .intro-right {
+      width: 100% !important;
+      height: auto !important;
+      padding: 2vh 6vw 8vh !important;
+      overflow-y: visible !important;
+    }
+
+    .intro-text {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      max-width: 100%;
+    }
+
+    .intro-label { margin-bottom: 16px; }
+
+    /* ── ZONE PANELS (Lab, AI, Neuro) ── */
+    .zone-panel {
+      min-height: auto !important;
+      padding-bottom: 6vh;
+    }
+
+    .zone-top {
+      height: auto !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      padding: 6vh 6vw 3vh !important;
+      gap: 16px !important;
+    }
+
+    .zone-top-text {
+      width: 100%;
+    }
+
+    .zone-top-visual {
+      display: none;
+    }
+
+    .zone-title {
+      font-size: 8vw;
+    }
+
+    .zone-subtitle {
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .zone-label {
+      font-size: 0.6rem;
+      margin-bottom: 8px;
+    }
+
+    .skill-row {
+      gap: 6px;
+    }
+
+    .skill-pill {
+      font-size: 0.55rem;
+      padding: 5px 10px;
+    }
+
+    /* ── TIMELINE → VERTICAL CARD STACK ── */
+    .zone-bottom {
+      height: auto !important;
+      position: relative;
+      padding: 0 6vw 2vh;
+    }
+
+    .timeline-container {
+      position: relative !important;
+      inset: auto !important;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    /* Hide horizontal timeline elements */
+    .timeline-line,
+    .timeline-arrow,
+    .timeline-particles {
+      display: none !important;
+    }
+
+    .timeline-nodes {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px;
+    }
+
+    .timeline-node {
+      display: flex;
+      flex-direction: row !important;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .node-dot {
+      margin-top: 16px !important;
+      flex-shrink: 0;
+      width: 10px;
+      height: 10px;
+    }
+
+    .dot-pulse-ring { display: none; }
+
+    /* Cards: reset all absolute positioning */
+    .node-card,
+    .node-card-above,
+    .node-card-below {
+      position: relative !important;
+      top: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      right: auto !important;
+      transform: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    /* Remove triangle pointers */
+    .node-card-above::after,
+    .node-card-below::before {
+      display: none;
+    }
+
+    /* Lab compact cards */
+    .lab-compact {
+      width: 100% !important;
+      text-align: left !important;
+      padding: 14px !important;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lab-compact .card-anim {
+      width: 60px !important;
+      height: 42px !important;
+      margin: 0 !important;
+      flex-shrink: 0;
+      border-radius: 6px;
+    }
+
+    .lab-compact .card-title {
+      font-size: 0.72rem !important;
+    }
+
+    .lab-compact:hover {
+      transform: none !important;
+    }
+
+    /* AI rich cards */
+    .ai-rich {
+      width: 100% !important;
+      padding: 14px !important;
+    }
+
+    .ai-rich .card-anim-wide {
+      height: 60px;
+    }
+
+    .ai-rich .card-title {
+      font-size: 0.85rem;
+    }
+
+    .ai-rich:hover {
+      transform: none !important;
+    }
+
+    /* Neuro rich cards */
+    .neuro-rich {
+      width: 100% !important;
+      padding: 14px !important;
+    }
+
+    .neuro-rich .card-anim-wide {
+      height: 60px;
+    }
+
+    .neuro-rich .card-title {
+      font-size: 0.85rem;
+    }
+
+    .neuro-rich:hover {
+      transform: none !important;
+    }
+
+    /* Override lab/neuro timeline overrides */
+    [data-zone="lab"] .timeline-nodes,
+    [data-zone="neuro"] .timeline-nodes {
+      left: auto !important;
+      right: auto !important;
+    }
+
+    [data-zone="lab"] .timeline-node:first-child .node-card,
+    [data-zone="lab"] .timeline-node:last-child .node-card {
+      left: auto !important;
+      right: auto !important;
+      transform: none !important;
+    }
+
+    /* ── PANEL 6: CONTACT/IMPACT ── */
+    .panel-impact {
+      min-height: auto !important;
+      padding: 8vh 6vw 18vh !important;
+    }
+
+    .impact-title {
+      font-size: 8vw;
+      margin-bottom: 4vh;
+    }
+
+    .impact-columns {
+      flex-direction: column !important;
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .impact-col {
+      max-width: 100%;
+    }
+
+    .impact-number {
+      font-size: 2.2rem;
+    }
+
+    /* ── Contact links ── */
+    .contact-links {
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .contact-links a {
+      width: 70%;
+      text-align: center;
+    }
+
+    /* Hide fixed label on mobile — it overlaps content */
+    .concept-label {
+      display: none !important;
+    }
+
+    /* ── THEME TOGGLE ── */
+    .theme-toggle {
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+    }
+
+    /* ── WATERMARK ── */
+    .watermark {
+      font-size: 50vw;
+    }
+
+    /* ── Card reveal animation — show immediately on mobile ── */
+    .panel.visible .timeline-node .node-card,
+    .timeline-node .node-card {
+      animation: none !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
+</head>
+<body class="light-mode">
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <svg class="icon-moon" viewBox="0 0 24 24">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <svg class="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="5" stroke-linecap="round"/>
+      <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+  </button>
+
+  <!-- Concept Label -->
+  <div class="concept-label">Srusti Sain — Portfolio</div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-dots" id="progressDots"></div>
+
+  <!-- Sticky Wrapper -->
+  <div class="sticky-wrapper">
+    <div class="panels" id="panels">
+
+      <!-- ===== PANEL 1: NAME ===== -->
+      <div class="panel panel-name" id="panel-0">
+        <div class="dot-grid"></div>
+        <canvas id="hero-anim" class="hero-canvas"></canvas>
+        <div class="name-block panel-content">
+          <div class="first-name">Srusti</div>
+          <div class="last-name">Sain</div>
+          <div class="name-subtitle">Automation Engineer, Lila Sciences</div>
+        </div>
+        <div class="scroll-indicator">
+          <span>SCROLL TO EXPLORE</span>
+          <span class="arrow">&rarr;</span>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 2: PORTRAIT + INTRO ===== -->
+      <div class="panel panel-intro" id="panel-1">
+        <div class="dot-grid"></div>
+        <div class="intro-left">
+          <div class="photo-frame-outer">
+            <div class="photo-frame-inner-wrapper">
+              <div class="photo-frame-dashed">
+                <div class="photo-frame-inner">
+                  <img src="headshot.jpg" alt="Srusti Sain" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="intro-right panel-content">
+          <div class="intro-label">// About</div>
+          <p class="intro-text" style="font-size: 1.1rem; font-weight: 500; margin-bottom: 16px;">
+            I build intelligent systems for science.
+          </p>
+          <p class="intro-text">
+            Trained as a <span class="accent-green">biomedical engineer</span> and shaped by experience in <span class="accent-green">medical devices</span> and automation, I now focus on <span class="accent-tan">AI-powered platforms</span> that accelerate discovery. At <span class="accent-cyan">Lila Sciences</span>, I contribute to the development of the world's first scientific superintelligence, rethinking how research is designed, executed, and optimized.
+          </p>
+          <p class="intro-text" style="margin-top: 12px;">
+            My interests span <span class="accent-tan">large language models</span>, <span class="accent-tan">autonomous agents</span>, and the future of <span class="accent-green">lab automation</span>. I am especially drawn to <span class="accent-cyan">neuroscience</span>, studying how the brain processes information and adapts, and thinking about what it means to engineer systems that learn with similar flexibility and efficiency.
+          </p>
+          <p class="intro-text" style="margin-top: 12px;">
+            I'm driven by one principle: <span class="accent-cyan">continuous learning</span> transformed into meaningful impact.
+          </p>
+          <div class="intro-dots">
+            <span class="dot-green"></span>
+            <span class="dot-tan"></span>
+            <span class="dot-cyan"></span>
+          </div>
+          <div class="intro-explore">EXPLORE THE TIMELINE &rarr;</div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 3: LAB AUTOMATION ===== -->
+      <div class="panel zone-panel" id="panel-2" data-zone="lab">
+        <div class="dot-grid"></div>
+
+        <!-- Top: Title + Skills + Well Plate -->
+        <div class="zone-top panel-content">
+          <div class="zone-top-text">
+            <div class="zone-label" style="color: var(--green);">// Zone 01</div>
+            <div class="zone-title" style="color: var(--green);">LAB AUTOMATION</div>
+            <div class="zone-subtitle">Programming robots to make science move faster</div>
+            <div class="skill-row">
+              <span class="skill-pill">Agilent Bravo</span>
+              <span class="skill-pill">Dynamic Devices Lynx</span>
+              <span class="skill-pill">Hamilton STAR</span>
+              <span class="skill-pill">Opentrons OT-2</span>
+              <span class="skill-pill">LIMS</span>
+              <span class="skill-pill">Liquid Handling</span>
+            </div>
+          </div>
+          <div class="zone-top-visual">
+            <div class="mini-well-plate"></div>
+          </div>
+        </div>
+
+        <!-- Bottom: Timeline with 7 projects -->
+        <div class="zone-bottom">
+          <canvas class="timeline-particles" id="particles-lab"></canvas>
+          <div class="timeline-container">
+            <div class="timeline-line">
+              <div class="timeline-line-bg" style="background: rgba(168,136,46,0.3);"></div>
+              <div class="timeline-line-dashed" style="background-image: linear-gradient(90deg, rgba(168,136,46,0.5) 8px, transparent 8px);"></div>
+            </div>
+            <div class="timeline-arrow">
+              <svg viewBox="0 0 20 20" fill="none" stroke="rgba(168,136,46,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="2" y1="10" x2="18" y2="10"/>
+                <polyline points="12,4 18,10 12,16"/>
+              </svg>
+            </div>
+            <div class="timeline-nodes">
+              <!-- 1: Above — Nucleic Acid -->
+              <div class="timeline-node">
+                <div class="node-card node-card-above lab-compact">
+                  <canvas class="card-anim" id="anim-nucleic" width="120" height="70"></canvas>
+                  <div class="card-title">Automated Nucleic Acid Processing Platforms</div>
+                </div>
+                <div class="node-dot" style="background: var(--green); box-shadow: 0 0 12px rgba(168,136,46,0.5), 0 0 24px rgba(168,136,46,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:0;"></div>
+                </div>
+              </div>
+              <!-- 2: Below — Cell Engineering -->
+              <div class="timeline-node">
+                <div class="node-dot" style="background: var(--green); box-shadow: 0 0 12px rgba(168,136,46,0.5), 0 0 24px rgba(168,136,46,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:0;"></div>
+                </div>
+                <div class="node-card node-card-below lab-compact">
+                  <canvas class="card-anim" id="anim-cell" width="120" height="70"></canvas>
+                  <div class="card-title">Cell Engineering &amp; Transfection Automation Systems</div>
+                </div>
+              </div>
+              <!-- 3: Above — Microbial Screening -->
+              <div class="timeline-node">
+                <div class="node-card node-card-above lab-compact">
+                  <canvas class="card-anim" id="anim-microbial" width="120" height="70"></canvas>
+                  <div class="card-title">Microbial Strain Generation &amp; Screening Automation</div>
+                </div>
+                <div class="node-dot" style="background: var(--green); box-shadow: 0 0 12px rgba(168,136,46,0.5), 0 0 24px rgba(168,136,46,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:0;"></div>
+                </div>
+              </div>
+              <!-- 4: Below — RNA Workflow -->
+              <div class="timeline-node">
+                <div class="node-dot" style="background: var(--green); box-shadow: 0 0 12px rgba(168,136,46,0.5), 0 0 24px rgba(168,136,46,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:0;"></div>
+                </div>
+                <div class="node-card node-card-below lab-compact">
+                  <canvas class="card-anim" id="anim-rna" width="120" height="70"></canvas>
+                  <div class="card-title">End-to-End RNA Workflow Enablement</div>
+                </div>
+              </div>
+              <!-- 5: Above — Data Infrastructure -->
+              <div class="timeline-node">
+                <div class="node-card node-card-above lab-compact">
+                  <canvas class="card-anim" id="anim-data" width="120" height="70"></canvas>
+                  <div class="card-title">Laboratory Data Infrastructure Systems</div>
+                </div>
+                <div class="node-dot" style="background: var(--green); box-shadow: 0 0 12px rgba(168,136,46,0.5), 0 0 24px rgba(168,136,46,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:0;"></div>
+                </div>
+              </div>
+              <!-- 6: Below — AI Method Dev -->
+              <div class="timeline-node">
+                <div class="node-dot" style="background: var(--green); box-shadow: 0 0 12px rgba(168,136,46,0.5), 0 0 24px rgba(168,136,46,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:0;"></div>
+                </div>
+                <div class="node-card node-card-below lab-compact">
+                  <canvas class="card-anim" id="anim-aimethod" width="120" height="70"></canvas>
+                  <div class="card-title">AI-Embedded Method Development Systems</div>
+                </div>
+              </div>
+              <!-- 7: Above — Error Intelligence -->
+              <div class="timeline-node">
+                <div class="node-card node-card-above lab-compact">
+                  <canvas class="card-anim" id="anim-error" width="120" height="70"></canvas>
+                  <div class="card-title">Unified Error Intelligence &amp; Resilience Architecture</div>
+                </div>
+                <div class="node-dot" style="background: var(--green); box-shadow: 0 0 12px rgba(168,136,46,0.5), 0 0 24px rgba(168,136,46,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--green);opacity:0;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 4: AI & MACHINE LEARNING ===== -->
+      <div class="panel zone-panel" id="panel-3" data-zone="ai">
+        <div class="dot-grid"></div>
+
+        <div class="zone-top panel-content">
+          <div class="zone-top-text">
+            <div class="zone-label" style="color: var(--tan);">// Zone 02</div>
+            <div class="zone-title" style="color: var(--tan);">AI & MACHINE LEARNING</div>
+            <div class="zone-subtitle">Building models that learn, reason, and decide</div>
+            <div class="skill-row">
+              <span class="skill-pill">Python</span>
+              <span class="skill-pill">Large Language Model</span>
+              <span class="skill-pill">Agentic AI</span>
+              <span class="skill-pill">Claude</span>
+              <span class="skill-pill">Ollama</span>
+              <span class="skill-pill">Context Engineering</span>
+              <span class="skill-pill">MCP</span>
+              <span class="skill-pill">Skills</span>
+              <span class="skill-pill">LangChain</span>
+              <span class="skill-pill">RAG</span>
+              <span class="skill-pill">Vector Embeddings</span>
+              <span class="skill-pill">Human-in-the-loop</span>
+              <span class="skill-pill">Fine-tuning LLMs</span>
+            </div>
+          </div>
+          <div class="zone-top-visual">
+            <svg class="mini-neural-net" id="miniNeuralNet" viewBox="0 0 300 200"></svg>
+          </div>
+        </div>
+
+        <div class="zone-bottom">
+          <canvas class="timeline-particles" id="particles-ai"></canvas>
+          <div class="timeline-container">
+            <div class="timeline-line">
+              <div class="timeline-line-bg" style="background: rgba(154,80,92,0.3);"></div>
+              <div class="timeline-line-dashed" style="background-image: linear-gradient(90deg, rgba(154,80,92,0.5) 8px, transparent 8px);"></div>
+            </div>
+            <div class="timeline-arrow">
+              <svg viewBox="0 0 20 20" fill="none" stroke="rgba(154,80,92,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="2" y1="10" x2="18" y2="10"/>
+                <polyline points="12,4 18,10 12,16"/>
+              </svg>
+            </div>
+            <div class="timeline-nodes">
+              <!-- 1: Above — Stylisti -->
+              <div class="timeline-node">
+                <div class="node-card node-card-above ai-rich">
+                  <canvas class="card-anim-wide" id="anim-stylisti" width="210" height="70"></canvas>
+                  <span class="card-badge badge-deployed">Deployed</span>
+                  <div class="card-title">Stylisti</div>
+                  <a class="card-github" href="https://github.com/srustisain/stylisti-ai-wardrobe" target="_blank">
+                    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    View on GitHub
+                  </a>
+                </div>
+                <div class="node-dot" style="background: var(--tan); box-shadow: 0 0 12px rgba(154,80,92,0.5), 0 0 24px rgba(154,80,92,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tan);opacity:0;"></div>
+                </div>
+              </div>
+              <!-- 2: Below — Catalyze -->
+              <div class="timeline-node">
+                <div class="node-dot" style="background: var(--tan); box-shadow: 0 0 12px rgba(154,80,92,0.5), 0 0 24px rgba(154,80,92,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tan);opacity:0;"></div>
+                </div>
+                <div class="node-card node-card-below ai-rich">
+                  <canvas class="card-anim-wide" id="anim-catalyze" width="210" height="70"></canvas>
+                  <span class="card-badge badge-award">1st Prize @ MIT &middot; Visionary Award</span>
+                  <div class="card-title">Catalyze</div>
+                  <a class="card-github" href="https://github.com/srustisain/mit-catalyze" target="_blank">
+                    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    View on GitHub
+                  </a>
+                </div>
+              </div>
+              <!-- 3: Above — Scale Me Maybe -->
+              <div class="timeline-node">
+                <div class="node-card node-card-above ai-rich">
+                  <canvas class="card-anim-wide" id="anim-scaleme" width="210" height="70"></canvas>
+                  <span class="card-badge badge-deployed">Hackathon 2025</span>
+                  <div class="card-title">Scale Me Maybe</div>
+                  <a class="card-github" href="https://github.com/hrahman12/Scale-Me-Maybe" target="_blank">
+                    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    View on GitHub
+                  </a>
+                </div>
+                <div class="node-dot" style="background: var(--tan); box-shadow: 0 0 12px rgba(154,80,92,0.5), 0 0 24px rgba(154,80,92,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tan);opacity:0;"></div>
+                </div>
+              </div>
+              <!-- 4: Below — EPI Disease Detection -->
+              <div class="timeline-node">
+                <div class="node-dot" style="background: var(--tan); box-shadow: 0 0 12px rgba(154,80,92,0.5), 0 0 24px rgba(154,80,92,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tan);opacity:0;"></div>
+                </div>
+                <div class="node-card node-card-below ai-rich">
+                  <canvas class="card-anim-wide" id="anim-epi" width="210" height="70"></canvas>
+                  <span class="card-badge badge-deployed">Research</span>
+                  <div class="card-title">Detection of Diseases Using Electrophotonic Images</div>
+                  <a class="card-github" href="https://github.com/srustisain/epi-disease-imaging" target="_blank">
+                    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    View on GitHub
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 5: NEUROSCIENCE ===== -->
+      <div class="panel zone-panel" id="panel-4" data-zone="neuro">
+        <div class="dot-grid"></div>
+
+        <div class="zone-top panel-content">
+          <div class="zone-top-text">
+            <div class="zone-label" style="color: var(--cyan);">// Zone 03</div>
+            <div class="zone-title" style="color: var(--cyan);">NEUROSCIENCE</div>
+            <div class="zone-subtitle">Decoding brain signals to unlock human potential</div>
+            <div class="skill-row">
+              <span class="skill-pill">Wearable Sensor Integration</span>
+              <span class="skill-pill">Image Processing</span>
+              <span class="skill-pill">Signal Processing</span>
+              <span class="skill-pill">Neural Networks</span>
+              <span class="skill-pill">Spectral Analysis</span>
+              <span class="skill-pill">Pattern Recognition</span>
+              <span class="skill-pill">MATLAB</span>
+              <span class="skill-pill">LabVIEW</span>
+              <span class="skill-pill">Artifact Removal & Filtering</span>
+            </div>
+          </div>
+          <div class="zone-top-visual">
+            <div class="mini-eeg-container" id="miniEegContainer">
+              <svg class="mini-eeg" id="miniEeg" viewBox="0 0 300 160"></svg>
+              <div class="eeg-cursor-line" id="eegCursor"></div>
+              <div class="eeg-readout" id="eegReadout">512 Hz</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="zone-bottom">
+          <canvas class="timeline-particles" id="particles-neuro"></canvas>
+          <div class="timeline-container">
+            <div class="timeline-line">
+              <div class="timeline-line-bg" style="background: rgba(184,168,128,0.3);"></div>
+              <div class="timeline-line-dashed" style="background-image: linear-gradient(90deg, rgba(184,168,128,0.5) 8px, transparent 8px);"></div>
+            </div>
+            <div class="timeline-arrow">
+              <svg viewBox="0 0 20 20" fill="none" stroke="rgba(184,168,128,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="2" y1="10" x2="18" y2="10"/>
+                <polyline points="12,4 18,10 12,16"/>
+              </svg>
+            </div>
+            <div class="timeline-nodes">
+              <!-- 1: Above — Wearable TMS -->
+              <div class="timeline-node">
+                <div class="node-card node-card-above neuro-rich">
+                  <canvas class="card-anim-wide" id="anim-tms" width="250" height="70"></canvas>
+                  <span class="card-badge badge-patent">Provisional Patent</span>
+                  <div class="card-title">Wearable Transcranial Magnetic Stimulation for Alzheimer's Disease</div>
+                  <a class="card-github" href="https://github.com/srustisain/alzheimers-tms-device" target="_blank">
+                    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    View on GitHub
+                  </a>
+                </div>
+                <div class="node-dot" style="background: var(--cyan); box-shadow: 0 0 12px rgba(184,168,128,0.5), 0 0 24px rgba(184,168,128,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--cyan);opacity:0;"></div>
+                </div>
+              </div>
+              <!-- 2: Below — GSR Mood Detection -->
+              <div class="timeline-node">
+                <div class="node-dot" style="background: var(--cyan); box-shadow: 0 0 12px rgba(184,168,128,0.5), 0 0 24px rgba(184,168,128,0.2);">
+                  <div class="dot-pulse-ring" style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--cyan);opacity:0;"></div>
+                </div>
+                <div class="node-card node-card-below neuro-rich">
+                  <canvas class="card-anim-wide" id="anim-gsr" width="250" height="70"></canvas>
+                  <span class="card-badge badge-quarterfinalist">Quarterfinalist &middot; AICTE &times; TI &times; IIM Bangalore</span>
+                  <div class="card-title">Galvanic Skin Response Module for Mood Disorder Detection</div>
+                  <a class="card-github" href="https://github.com/srustisain/gsr-sensor-mood-disorders-detection" target="_blank">
+                    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    View on GitHub
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PANEL 6: CONNECT (closing) ===== -->
+      <div class="panel panel-impact" id="panel-5" style="flex-direction:column;">
+        <div class="dot-grid"></div>
+        <div class="panel-content" style="text-align:center; position:relative; z-index:2;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.65rem; letter-spacing:4px; color:var(--subtle); text-transform:uppercase; margin-bottom:20px;">// Get In Touch</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:4vw; font-weight:700; line-height:1.2; margin-bottom:16px;">
+            <span style="background:linear-gradient(90deg, var(--green), var(--tan), var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">Contact</span>
+          </div>
+          <p style="font-family:'Inter',sans-serif; font-size:1.1rem; color:var(--muted); max-width:480px; margin:0 auto 40px; line-height:1.7; transition:color 0.6s ease;">
+            Interested in collaborating or have a question? Reach out through any of the channels below.
+          </p>
+          <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+            <a href="mailto:sainsrusti@gmail.com" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; letter-spacing:2px; padding:14px 32px; border-radius:12px; background:var(--glass); border:1px solid var(--glass-border); color:var(--text); text-decoration:none; backdrop-filter:blur(12px); transition:all 0.3s ease;">
+              EMAIL
+            </a>
+            <a href="https://github.com/srustisain" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; letter-spacing:2px; padding:14px 32px; border-radius:12px; background:var(--glass); border:1px solid var(--glass-border); color:var(--text); text-decoration:none; backdrop-filter:blur(12px); transition:all 0.3s ease;">
+              GITHUB
+            </a>
+            <a href="https://www.linkedin.com/in/srustibsain/" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; letter-spacing:2px; padding:14px 32px; border-radius:12px; background:var(--glass); border:1px solid var(--glass-border); color:var(--text); text-decoration:none; backdrop-filter:blur(12px); transition:all 0.3s ease;">
+              LINKEDIN
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .panels -->
+  </div><!-- .sticky-wrapper -->
+
+<script>
+  // ============================================
+  //  CONSTANTS
+  // ============================================
+  var PANEL_COUNT = 6;
+
+  // ============================================
+  //  HORIZONTAL SCROLL ENGINE
+  // ============================================
+  var panels = document.getElementById('panels');
+  var progressFill = document.getElementById('progressFill');
+  var panelElements = document.querySelectorAll('.panel');
+
+  var isMobile = window.innerWidth <= 768;
+
+  function onScroll() {
+    // On mobile: skip horizontal scroll, just show all panels vertically
+    if (isMobile) {
+      panelElements.forEach(function(panel) {
+        panel.classList.add('visible');
+        var content = panel.querySelector('.panel-content');
+        if (content) content.style.opacity = 1;
+      });
+      return;
+    }
+
+    var totalHeight = document.body.scrollHeight - window.innerHeight;
+    var progress = Math.min(Math.max(window.scrollY / totalHeight, 0), 1);
+    var totalWidth = panels.scrollWidth - window.innerWidth;
+
+    // Horizontal translate
+    panels.style.transform = 'translateX(-' + (progress * totalWidth) + 'px)';
+
+    // Progress bar
+    progressFill.style.width = (progress * 100) + '%';
+
+    // Determine visible panel
+    var panelProgress = progress * (PANEL_COUNT - 1);
+    var currentPanel = Math.round(panelProgress);
+
+    // Panel visibility — light fade, never disappear
+    panelElements.forEach(function(panel, i) {
+      var dist = Math.abs(panelProgress - i);
+      if (dist < 0.5) {
+        panel.classList.add('visible');
+      } else {
+        panel.classList.remove('visible');
+      }
+      // Always keep content partially visible — gentle fade
+      var content = panel.querySelector('.panel-content');
+      if (content) {
+        var fade = Math.max(0.4, 1 - dist * 0.5);
+        content.style.opacity = fade;
+      }
+    });
+
+    // Progress dots active state
+    var dots = document.querySelectorAll('.progress-dot');
+    dots.forEach(function(dot, i) {
+      if (i <= currentPanel) {
+        dot.classList.add('active');
+      } else {
+        dot.classList.remove('active');
+      }
+    });
+
+    // Parallax elements
+    document.querySelectorAll('.parallax-element').forEach(function(el) {
+      var speed = parseFloat(el.dataset.speed) || 0.05;
+      var parentPanel = el.closest('.panel');
+      if (parentPanel) {
+        var panelIndex = Array.from(panelElements).indexOf(parentPanel);
+        var offset = (panelProgress - panelIndex) * speed * window.innerWidth;
+        el.style.transform = 'translate(-50%, -50%) translateX(' + (-offset) + 'px)';
+      }
+    });
+
+    // Check if impact panel is visible for stat counting
+    if (currentPanel === 5 && !window._statsAnimated) {
+      window._statsAnimated = true;
+      animateStats();
+    }
+  }
+
+  // Update mobile check on resize
+  window.addEventListener('resize', function() {
+    isMobile = window.innerWidth <= 768;
+    if (isMobile) {
+      panels.style.transform = 'none';
+    }
+  });
+
+  // Throttle with rAF
+  var ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        onScroll();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  // Initial call
+  onScroll();
+
+  // Start panel 0 as visible
+  setTimeout(function() {
+    panelElements[0].classList.add('visible');
+  }, 100);
+
+  // ============================================
+  //  PROGRESS DOTS
+  // ============================================
+  (function createProgressDots() {
+    var container = document.getElementById('progressDots');
+    for (var i = 0; i < PANEL_COUNT; i++) {
+      var dot = document.createElement('div');
+      dot.className = 'progress-dot';
+      dot.style.left = (i / (PANEL_COUNT - 1) * 100) + '%';
+      container.appendChild(dot);
+    }
+  })();
+
+  // ============================================
+  //  THEME TOGGLE
+  // ============================================
+  document.getElementById('themeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+  });
+
+  // ============================================
+  //  TIMELINE PARTICLE ANIMATION
+  // ============================================
+  (function initParticles() {
+    var configs = [
+      { id: 'particles-lab', color: [168, 136, 46] },
+      { id: 'particles-ai', color: [154, 80, 92] },
+      { id: 'particles-neuro', color: [184, 168, 128] }
+    ];
+
+    configs.forEach(function(cfg) {
+      var canvas = document.getElementById(cfg.id);
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var particles = [];
+      var PARTICLE_COUNT = 25;
+
+      function resize() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Timeline line is at 50% height of the zone-bottom
+      // from 8vw left to (width - 8vw) right
+      function getLineY() { return canvas.height * 0.5; }
+      function getLineLeft() { return window.innerWidth * 0.08; }
+      function getLineRight() { return canvas.width - window.innerWidth * 0.08; }
+
+      // Create particles
+      for (var i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x: getLineLeft() + Math.random() * (getLineRight() - getLineLeft()),
+          speed: 0.4 + Math.random() * 1.2,
+          size: 1.5 + Math.random() * 2,
+          opacity: 0.2 + Math.random() * 0.6,
+          yOffset: (Math.random() - 0.5) * 6
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var lineY = getLineY();
+        var lineLeft = getLineLeft();
+        var lineRight = getLineRight();
+
+        particles.forEach(function(p) {
+          p.x += p.speed;
+          if (p.x > lineRight) {
+            p.x = lineLeft;
+            p.yOffset = (Math.random() - 0.5) * 6;
+            p.opacity = 0.2 + Math.random() * 0.6;
+          }
+
+          // Fade in at start, fade out at end
+          var progress = (p.x - lineLeft) / (lineRight - lineLeft);
+          var edgeFade = 1;
+          if (progress < 0.1) edgeFade = progress / 0.1;
+          else if (progress > 0.9) edgeFade = (1 - progress) / 0.1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, lineY + p.yOffset, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + cfg.color[0] + ',' + cfg.color[1] + ',' + cfg.color[2] + ',' + (p.opacity * edgeFade) + ')';
+          ctx.fill();
+
+          // Glow
+          ctx.beginPath();
+          ctx.arc(p.x, lineY + p.yOffset, p.size * 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + cfg.color[0] + ',' + cfg.color[1] + ',' + cfg.color[2] + ',' + (p.opacity * edgeFade * 0.15) + ')';
+          ctx.fill();
+        });
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    });
+  })();
+
+  // ============================================
+  //  IMPACT STATS COUNTER ANIMATION
+  // ============================================
+  window._statsAnimated = false;
+
+  function animateStats() {
+    var numbers = document.querySelectorAll('.impact-number[data-target]');
+    numbers.forEach(function(el) {
+      var target = parseFloat(el.dataset.target);
+      var suffix = el.dataset.suffix || '';
+      var decimals = parseInt(el.dataset.decimals) || 0;
+      var duration = 1800;
+      var startTime = null;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        var elapsed = timestamp - startTime;
+        var progress = Math.min(elapsed / duration, 1);
+
+        // Ease out cubic
+        var eased = 1 - Math.pow(1 - progress, 3);
+        var current = eased * target;
+
+        if (decimals > 0) {
+          el.textContent = current.toFixed(decimals) + suffix;
+        } else {
+          el.textContent = Math.round(current) + suffix;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        }
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  // ============================================
+  //  NODE DOT PULSE — stagger animation delays
+  // ============================================
+  (function initNodeDots() {
+    var rings = document.querySelectorAll('.dot-pulse-ring');
+    rings.forEach(function(ring, i) {
+      ring.style.animationDelay = (i * 0.8) + 's';
+    });
+  })();
+
+  // ============================================
+  //  ANIMATED WELL PLATE with pipette simulation
+  // ============================================
+  (function createAnimatedWellPlate() {
+    var plate = document.querySelector('.mini-well-plate');
+    if (!plate) return;
+
+    // Create pipette indicator
+    var pipette = document.createElement('div');
+    pipette.className = 'pipette-indicator';
+    pipette.style.display = 'none';
+    plate.style.position = 'relative';
+    plate.appendChild(pipette);
+
+    var wells = [];
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 12; c++) {
+        var well = document.createElement('div');
+        well.className = 'mini-well';
+        well.dataset.row = r;
+        well.dataset.col = c;
+        plate.appendChild(well);
+        wells.push(well);
+      }
+    }
+
+    // Automated dispensing animation - pipette moves across plate filling wells
+    var dispenseQueue = [];
+    var currentCol = 0;
+    var currentRow = 0;
+    var dispensing = false;
+
+    function scheduleDispense() {
+      if (currentCol >= 12) {
+        currentCol = 0;
+        // Reset all wells after a full cycle
+        setTimeout(function() {
+          wells.forEach(function(w) {
+            w.classList.remove('filled', 'dispensing');
+            w.style.background = '';
+          });
+          currentCol = 0;
+          currentRow = 0;
+          setTimeout(scheduleDispense, 1500);
+        }, 2000);
+        return;
+      }
+
+      // Fill entire column top-to-bottom
+      for (var r = 0; r < 8; r++) {
+        (function(row, col) {
+          setTimeout(function() {
+            var idx = row * 12 + col;
+            var well = wells[idx];
+            if (!well) return;
+
+            // Color gradient: green at left -> teal at right
+            var hue = 45 - (col / 11) * 10;
+            var sat = 70 + (col / 11) * 20;
+            var light = 30 + Math.random() * 8;
+            well.style.background = 'hsl(' + hue + ',' + sat + '%,' + light + '%)';
+            well.style.borderColor = 'hsl(' + hue + ',' + sat + '%,' + (light + 15) + '%)';
+            well.style.boxShadow = '0 0 8px hsla(' + hue + ',' + sat + '%,' + light + '%,0.4)';
+            well.classList.add('filled', 'dispensing');
+
+            // Move pipette
+            var wellRect = well.getBoundingClientRect();
+            var plateRect = plate.getBoundingClientRect();
+            pipette.style.display = 'block';
+            pipette.style.left = (well.offsetLeft + well.offsetWidth / 2 - 2) + 'px';
+            pipette.style.top = (well.offsetTop - 22) + 'px';
+          }, row * 80);
+        })(r, currentCol);
+      }
+
+      currentCol++;
+      setTimeout(scheduleDispense, 8 * 80 + 200);
+    }
+
+    // Start after a short delay
+    setTimeout(scheduleDispense, 2000);
+  })();
+
+  // ============================================
+  //  7 LAB TIMELINE CARD MICRO-ANIMATIONS
+  // ============================================
+  (function labCardAnimations() {
+    var G = 'rgba(130,105,25,';  // green shorthand (darkened)
+
+    // --- 1. Nucleic Acid: DNA double helix scrolling ---
+    (function() {
+      var c = document.getElementById('anim-nucleic');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var offset = 0;
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        var cy = H / 2;
+        var amp = 14;
+        var freq = 0.08;
+        // Draw base pair rungs
+        for (var x = 0; x < W; x += 8) {
+          var y1 = cy + Math.sin((x + offset) * freq) * amp;
+          var y2 = cy - Math.sin((x + offset) * freq) * amp;
+          if (x % 16 === 0) {
+            ctx.beginPath();
+            ctx.moveTo(x, y1); ctx.lineTo(x, y2);
+            var rungAlpha = 0.15 + Math.abs(Math.sin((x + offset) * freq)) * 0.15;
+            ctx.strokeStyle = G + rungAlpha + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+        // Strand 1
+        ctx.beginPath();
+        for (var x = 0; x < W; x++) {
+          var y = cy + Math.sin((x + offset) * freq) * amp;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = G + '0.7)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Strand 2
+        ctx.beginPath();
+        for (var x = 0; x < W; x++) {
+          var y = cy - Math.sin((x + offset) * freq) * amp;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#8A7A50';
+        ctx.globalAlpha = 0.8;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        // Nucleotide dots at crossings
+        for (var x = 4; x < W; x += 16) {
+          var y1 = cy + Math.sin((x + offset) * freq) * amp;
+          var y2 = cy - Math.sin((x + offset) * freq) * amp;
+          ctx.beginPath(); ctx.arc(x, y1, 2.5, 0, Math.PI*2);
+          ctx.fillStyle = G + '0.8)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y2, 2.5, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(184,168,128,0.6)'; ctx.fill();
+        }
+        offset += 0.6;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 2. Cell Transfection: cell membrane + particles entering ---
+    (function() {
+      var c = document.getElementById('anim-cell');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var cx = W/2, cy = H/2, R = 22;
+      var particles = [];
+      for (var i = 0; i < 12; i++) {
+        var angle = Math.random() * Math.PI * 2;
+        var dist = 30 + Math.random() * 15;
+        particles.push({
+          x: cx + Math.cos(angle) * dist,
+          y: cy + Math.sin(angle) * dist,
+          vx: (cx - (cx + Math.cos(angle) * dist)) * 0.008,
+          vy: (cy - (cy + Math.sin(angle) * dist)) * 0.008,
+          size: 1.5 + Math.random() * 1.5,
+          inside: false,
+          alpha: 0.7 + Math.random() * 0.3,
+          hue: 40 + Math.random() * 20
+        });
+      }
+      var t = 0;
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        t += 0.02;
+        // Cell membrane (pulsing)
+        var pulse = 1 + Math.sin(t * 2) * 0.03;
+        ctx.beginPath(); ctx.arc(cx, cy, R * pulse, 0, Math.PI*2);
+        ctx.strokeStyle = G + '0.4)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Inner organelles
+        ctx.beginPath(); ctx.arc(cx - 3, cy - 2, 7, 0, Math.PI*2);
+        ctx.fillStyle = G + '0.12)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 5, cy + 4, 4, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(184,168,128,0.1)'; ctx.fill();
+        // Nucleus
+        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2);
+        ctx.fillStyle = G + '0.25)'; ctx.fill();
+        ctx.strokeStyle = G + '0.4)'; ctx.lineWidth = 1; ctx.stroke();
+        // Particles
+        particles.forEach(function(p) {
+          var dx = cx - p.x, dy = cy - p.y;
+          var dist = Math.sqrt(dx*dx + dy*dy);
+          if (!p.inside && dist < R * pulse) {
+            p.inside = true;
+            p.vx *= 0.3; p.vy *= 0.3;
+          }
+          if (p.inside && dist < 4) {
+            // Reset particle to outside
+            var angle = Math.random() * Math.PI * 2;
+            var d = 30 + Math.random() * 15;
+            p.x = cx + Math.cos(angle) * d;
+            p.y = cy + Math.sin(angle) * d;
+            p.vx = (cx - p.x) * 0.008;
+            p.vy = (cy - p.y) * 0.008;
+            p.inside = false;
+          }
+          p.x += p.vx + Math.sin(t + p.size) * 0.15;
+          p.y += p.vy + Math.cos(t + p.size) * 0.15;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+          ctx.fillStyle = 'hsla(' + p.hue + ',80%,40%,' + (p.inside ? 0.9 : p.alpha) + ')';
+          ctx.fill();
+          if (!p.inside) {
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size + 2, 0, Math.PI*2);
+            ctx.fillStyle = 'hsla(' + p.hue + ',80%,40%,0.15)';
+            ctx.fill();
+          }
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 3. Microbial Screening: petri dish with growing colonies + scan ---
+    (function() {
+      var c = document.getElementById('anim-microbial');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var cx = W/2, cy = H/2, R = 28;
+      var colonies = [];
+      for (var i = 0; i < 18; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var d = Math.random() * 22;
+        colonies.push({
+          x: cx + Math.cos(a) * d,
+          y: cy + Math.sin(a) * d,
+          maxR: 1.5 + Math.random() * 3,
+          r: 0,
+          growth: 0.005 + Math.random() * 0.01,
+          hue: 35 + Math.random() * 25,
+          delay: Math.random() * 200
+        });
+      }
+      var frame = 0;
+      var scanAngle = 0;
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        frame++;
+        // Petri dish
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2);
+        ctx.strokeStyle = G + '0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = G + '0.03)'; ctx.fill();
+        // Grid lines
+        ctx.strokeStyle = G + '0.06)'; ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.moveTo(cx-R, cy); ctx.lineTo(cx+R, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy-R); ctx.lineTo(cx, cy+R); ctx.stroke();
+        // Growing colonies
+        colonies.forEach(function(col) {
+          if (frame > col.delay) {
+            col.r = Math.min(col.r + col.growth, col.maxR);
+          }
+          if (col.r > 0) {
+            ctx.beginPath(); ctx.arc(col.x, col.y, col.r, 0, Math.PI*2);
+            ctx.fillStyle = 'hsla(' + col.hue + ',70%,38%,' + (0.5 + col.r/col.maxR * 0.4) + ')';
+            ctx.fill();
+          }
+        });
+        // Scanning beam (rotating line)
+        scanAngle += 0.015;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(scanAngle);
+        var grad = ctx.createLinearGradient(0, 0, R, 0);
+        grad.addColorStop(0, G + '0.0)');
+        grad.addColorStop(1, G + '0.5)');
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R, 0);
+        ctx.strokeStyle = grad; ctx.lineWidth = 1.5; ctx.stroke();
+        // Scan arc glow
+        ctx.beginPath(); ctx.arc(0, 0, R, -0.15, 0.15);
+        ctx.strokeStyle = G + '0.2)'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.restore();
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 4. RNA Workflow: strand flowing through processing stages ---
+    (function() {
+      var c = document.getElementById('anim-rna');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var t = 0;
+      var stages = [
+        { x: 20, label: 'E' },
+        { x: 48, label: 'P' },
+        { x: 76, label: 'Q' },
+        { x: 104, label: 'S' }
+      ];
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        t += 0.03;
+        var cy = H / 2;
+        // Stage markers (chevrons)
+        stages.forEach(function(s, i) {
+          var alpha = 0.2 + Math.sin(t * 2 + i) * 0.1;
+          ctx.save();
+          ctx.translate(s.x, cy);
+          // Chevron shape
+          ctx.beginPath();
+          ctx.moveTo(-6, -12); ctx.lineTo(6, 0); ctx.lineTo(-6, 12);
+          ctx.strokeStyle = G + (alpha + 0.2) + ')';
+          ctx.lineWidth = 1.5; ctx.stroke();
+          // Stage label
+          ctx.font = '7px JetBrains Mono';
+          ctx.fillStyle = G + '0.4)';
+          ctx.textAlign = 'center';
+          ctx.fillText(s.label, 0, 22);
+          ctx.restore();
+        });
+        // RNA strand (wavy line flowing right)
+        ctx.beginPath();
+        for (var x = 0; x < W; x++) {
+          var amp = 8 + Math.sin(x * 0.05 + t) * 3;
+          var y = cy + Math.sin((x * 0.12) - t * 3) * amp;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = G + '0.6)'; ctx.lineWidth = 2; ctx.stroke();
+        // Ribosomes (dots traveling along strand)
+        for (var i = 0; i < 3; i++) {
+          var px = ((t * 30 + i * 40) % (W + 10));
+          var amp = 8 + Math.sin(px * 0.05 + t) * 3;
+          var py = cy + Math.sin((px * 0.12) - t * 3) * amp;
+          ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2);
+          ctx.fillStyle = '#8A7A50'; ctx.globalAlpha = 0.9; ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(184,168,128,0.15)'; ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 5. Data Infrastructure: connected nodes with flowing data ---
+    (function() {
+      var c = document.getElementById('anim-data');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var nodes = [
+        { x: 20, y: 20, label: 'DB' },
+        { x: 60, y: 15, label: 'API' },
+        { x: 100, y: 20, label: 'ETL' },
+        { x: 40, y: 50, label: 'LIMS' },
+        { x: 80, y: 50, label: 'LOG' }
+      ];
+      var edges = [[0,1],[1,2],[0,3],[1,3],[1,4],[2,4],[3,4]];
+      var packets = [];
+      for (var i = 0; i < 6; i++) {
+        var e = edges[i % edges.length];
+        packets.push({ edge: e, t: Math.random(), speed: 0.005 + Math.random() * 0.008, dir: i % 2 === 0 ? 1 : -1 });
+      }
+      var t = 0;
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        t += 0.02;
+        // Edges
+        edges.forEach(function(e) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[e[0]].x, nodes[e[0]].y);
+          ctx.lineTo(nodes[e[1]].x, nodes[e[1]].y);
+          ctx.strokeStyle = G + '0.15)'; ctx.lineWidth = 1; ctx.stroke();
+        });
+        // Nodes
+        nodes.forEach(function(n, i) {
+          var pulse = 1 + Math.sin(t * 3 + i) * 0.15;
+          // Glow
+          ctx.beginPath(); ctx.arc(n.x, n.y, 10 * pulse, 0, Math.PI*2);
+          ctx.fillStyle = G + '0.06)'; ctx.fill();
+          // Box
+          ctx.fillStyle = G + '0.15)';
+          ctx.fillRect(n.x - 8, n.y - 6, 16, 12);
+          ctx.strokeStyle = G + '0.35)'; ctx.lineWidth = 1;
+          ctx.strokeRect(n.x - 8, n.y - 6, 16, 12);
+          // Label
+          ctx.font = '6px JetBrains Mono';
+          ctx.fillStyle = G + '0.7)';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(n.label, n.x, n.y + 1);
+        });
+        // Data packets
+        packets.forEach(function(p) {
+          p.t += p.speed * p.dir;
+          if (p.t > 1) { p.t = 0; p.dir = 1; p.edge = edges[Math.floor(Math.random() * edges.length)]; }
+          if (p.t < 0) { p.t = 1; p.dir = -1; p.edge = edges[Math.floor(Math.random() * edges.length)]; }
+          var n0 = nodes[p.edge[0]], n1 = nodes[p.edge[1]];
+          var px = n0.x + (n1.x - n0.x) * p.t;
+          var py = n0.y + (n1.y - n0.y) * p.t;
+          ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI*2);
+          ctx.fillStyle = G + '0.8)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2);
+          ctx.fillStyle = G + '0.15)'; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 6. AI Method Dev: brain-circuit with pulses ---
+    (function() {
+      var c = document.getElementById('anim-aimethod');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var cx = W/2, cy = H/2;
+      // Brain outline points (simplified)
+      var brainPts = [];
+      for (var a = 0; a < Math.PI * 2; a += 0.15) {
+        var r = 18 + Math.sin(a * 3) * 4 + Math.cos(a * 5) * 2;
+        brainPts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.85 });
+      }
+      // Circuit nodes inside brain
+      var circNodes = [
+        { x: cx-8, y: cy-6 }, { x: cx+6, y: cy-8 },
+        { x: cx-5, y: cy+5 }, { x: cx+8, y: cy+4 },
+        { x: cx, y: cy-2 }, { x: cx+2, y: cy+9 }
+      ];
+      var circEdges = [[0,4],[1,4],[4,2],[4,3],[2,5],[3,5],[0,2],[1,3]];
+      var pulses = [];
+      var t = 0;
+      function spawnPulse() {
+        var e = circEdges[Math.floor(Math.random() * circEdges.length)];
+        pulses.push({ edge: e, t: 0, speed: 0.02 + Math.random() * 0.02 });
+      }
+      setInterval(spawnPulse, 400);
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        t += 0.02;
+        // Brain outline
+        ctx.beginPath();
+        ctx.moveTo(brainPts[0].x, brainPts[0].y);
+        for (var i = 1; i < brainPts.length; i++) {
+          ctx.lineTo(brainPts[i].x, brainPts[i].y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = G + '0.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = G + '0.04)'; ctx.fill();
+        // Center line (brain hemispheres)
+        ctx.beginPath(); ctx.moveTo(cx, cy - 20); ctx.lineTo(cx, cy + 16);
+        ctx.strokeStyle = G + '0.12)'; ctx.lineWidth = 0.8; ctx.stroke();
+        // Circuit edges
+        circEdges.forEach(function(e) {
+          ctx.beginPath();
+          ctx.moveTo(circNodes[e[0]].x, circNodes[e[0]].y);
+          ctx.lineTo(circNodes[e[1]].x, circNodes[e[1]].y);
+          ctx.strokeStyle = G + '0.2)'; ctx.lineWidth = 0.8; ctx.stroke();
+        });
+        // Circuit nodes
+        circNodes.forEach(function(n, i) {
+          var glow = Math.sin(t * 4 + i * 1.5) * 0.3;
+          ctx.beginPath(); ctx.arc(n.x, n.y, 2.5, 0, Math.PI*2);
+          ctx.fillStyle = G + (0.5 + glow) + ')'; ctx.fill();
+        });
+        // Pulses traveling
+        for (var i = pulses.length - 1; i >= 0; i--) {
+          var p = pulses[i];
+          p.t += p.speed;
+          if (p.t > 1) { pulses.splice(i, 1); continue; }
+          var n0 = circNodes[p.edge[0]], n1 = circNodes[p.edge[1]];
+          var px = n0.x + (n1.x - n0.x) * p.t;
+          var py = n0.y + (n1.y - n0.y) * p.t;
+          var alpha = Math.sin(p.t * Math.PI);
+          ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(184,168,128,' + (alpha * 0.7) + ')'; ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(184,168,128,' + (alpha * 0.15) + ')'; ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 7. Error Intelligence: shield deflecting error signals ---
+    (function() {
+      var c = document.getElementById('anim-error');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var cx = W/2, cy = H/2;
+      var errors = [];
+      var deflections = [];
+      var t = 0;
+      function spawnError() {
+        var side = Math.random() > 0.5 ? -1 : 1;
+        errors.push({
+          x: side > 0 ? W + 5 : -5,
+          y: 10 + Math.random() * (H - 20),
+          vx: -side * (0.4 + Math.random() * 0.5),
+          vy: (Math.random() - 0.5) * 0.3,
+          size: 2 + Math.random() * 2,
+          alive: true
+        });
+      }
+      setInterval(spawnError, 300);
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        t += 0.025;
+        // Shield shape
+        var shieldH = 22, shieldW = 16;
+        ctx.save();
+        ctx.translate(cx, cy);
+        var breathe = 1 + Math.sin(t * 2) * 0.03;
+        ctx.scale(breathe, breathe);
+        ctx.beginPath();
+        ctx.moveTo(0, -shieldH);
+        ctx.bezierCurveTo(shieldW, -shieldH + 6, shieldW, shieldH * 0.3, 0, shieldH);
+        ctx.bezierCurveTo(-shieldW, shieldH * 0.3, -shieldW, -shieldH + 6, 0, -shieldH);
+        ctx.closePath();
+        ctx.fillStyle = G + '0.1)';
+        ctx.fill();
+        ctx.strokeStyle = G + '0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // Check mark inside shield
+        ctx.beginPath();
+        ctx.moveTo(-5, 0); ctx.lineTo(-1, 5); ctx.lineTo(7, -6);
+        ctx.strokeStyle = G + '0.6)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.restore();
+        // Error particles
+        for (var i = errors.length - 1; i >= 0; i--) {
+          var e = errors[i];
+          e.x += e.vx;
+          e.y += e.vy;
+          // Check shield collision
+          var dx = e.x - cx, dy = e.y - cy;
+          var dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 20 && e.alive) {
+            e.alive = false;
+            // Deflection sparks
+            for (var s = 0; s < 4; s++) {
+              deflections.push({
+                x: e.x, y: e.y,
+                vx: (Math.random() - 0.5) * 2,
+                vy: (Math.random() - 0.5) * 2,
+                life: 1
+              });
+            }
+          }
+          if (e.x < -10 || e.x > W + 10 || !e.alive) {
+            if (!e.alive || e.x < -10 || e.x > W + 10) { errors.splice(i, 1); continue; }
+          }
+          // Red error dot
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.size, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(180,100,112,0.7)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.size + 3, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(180,100,112,0.15)'; ctx.fill();
+          // X symbol
+          ctx.save();
+          ctx.translate(e.x, e.y);
+          ctx.beginPath(); ctx.moveTo(-1.5,-1.5); ctx.lineTo(1.5,1.5);
+          ctx.moveTo(1.5,-1.5); ctx.lineTo(-1.5,1.5);
+          ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 0.8; ctx.stroke();
+          ctx.restore();
+        }
+        // Deflection sparks
+        for (var i = deflections.length - 1; i >= 0; i--) {
+          var d = deflections[i];
+          d.x += d.vx; d.y += d.vy;
+          d.life -= 0.04;
+          if (d.life <= 0) { deflections.splice(i, 1); continue; }
+          ctx.beginPath(); ctx.arc(d.x, d.y, 1.5 * d.life, 0, Math.PI*2);
+          ctx.fillStyle = G + d.life + ')'; ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+  })(); // end labCardAnimations
+
+  // ============================================
+  //  3 AI/ML PROJECT CARD ANIMATIONS
+  // ============================================
+  (function aiCardAnimations() {
+    var T = 'rgba(120,50,62,'; // tan shorthand (darkened)
+
+    // --- 1. Stylisti: wardrobe → outfit assembly ---
+    (function() {
+      var c = document.getElementById('anim-stylisti');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var t = 0;
+
+      // Clothing items: shirt, pants, jacket, dress, accessories
+      var items = [
+        { type: 'shirt', x: 20, baseY: 35, color: '#7A3040' },
+        { type: 'pants', x: 45, baseY: 35, color: '#8A4A55' },
+        { type: 'jacket', x: 70, baseY: 35, color: '#601A28' },
+        { type: 'dress', x: 95, baseY: 35, color: '#9A6068' },
+        { type: 'shoe', x: 120, baseY: 38, color: '#501020' }
+      ];
+
+      // Output outfit area
+      var outfitX = 170, outfitY = 35;
+      var selectedIdx = 0;
+      var selectionTimer = 0;
+      var sparkles = [];
+
+      function drawHanger(x, y) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - 18);
+        ctx.lineTo(x, y - 14);
+        ctx.arc(x, y - 14, 0.5, 0, Math.PI * 2);
+        ctx.moveTo(x - 8, y - 8);
+        ctx.lineTo(x, y - 14);
+        ctx.lineTo(x + 8, y - 8);
+        ctx.strokeStyle = T + '0.3)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      function drawShirt(x, y, color, scale) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.beginPath();
+        ctx.moveTo(-8, -8); ctx.lineTo(-12, -4); ctx.lineTo(-8, 0);
+        ctx.lineTo(-8, 10); ctx.lineTo(8, 10); ctx.lineTo(8, 0);
+        ctx.lineTo(12, -4); ctx.lineTo(8, -8);
+        ctx.lineTo(3, -5); ctx.lineTo(-3, -5); ctx.closePath();
+        ctx.fillStyle = color; ctx.globalAlpha = 0.6; ctx.fill();
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.9; ctx.lineWidth = 1; ctx.stroke();
+        ctx.globalAlpha = 1; ctx.restore();
+      }
+
+      function drawPants(x, y, color, scale) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.beginPath();
+        ctx.moveTo(-7, -6); ctx.lineTo(-7, 10); ctx.lineTo(-1, 10);
+        ctx.lineTo(-1, 0); ctx.lineTo(1, 0); ctx.lineTo(1, 10);
+        ctx.lineTo(7, 10); ctx.lineTo(7, -6); ctx.closePath();
+        ctx.fillStyle = color; ctx.globalAlpha = 0.6; ctx.fill();
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.9; ctx.lineWidth = 1; ctx.stroke();
+        ctx.globalAlpha = 1; ctx.restore();
+      }
+
+      function drawItem(item, scale, highlight) {
+        if (highlight) {
+          ctx.beginPath(); ctx.arc(item.x, item.baseY, 16, 0, Math.PI*2);
+          ctx.fillStyle = T + '0.08)'; ctx.fill();
+        }
+        drawHanger(item.x, item.baseY);
+        if (item.type === 'shirt' || item.type === 'jacket') drawShirt(item.x, item.baseY, item.color, scale);
+        else if (item.type === 'pants') drawPants(item.x, item.baseY, item.color, scale);
+        else if (item.type === 'dress') {
+          ctx.save(); ctx.translate(item.x, item.baseY); ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.moveTo(-3, -8); ctx.lineTo(3, -8);
+          ctx.lineTo(9, 12); ctx.lineTo(-9, 12); ctx.closePath();
+          ctx.fillStyle = item.color; ctx.globalAlpha = 0.6; ctx.fill();
+          ctx.strokeStyle = item.color; ctx.globalAlpha = 0.9; ctx.lineWidth = 1; ctx.stroke();
+          ctx.globalAlpha = 1; ctx.restore();
+        } else if (item.type === 'shoe') {
+          ctx.save(); ctx.translate(item.x, item.baseY); ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.moveTo(-6, -2); ctx.lineTo(-6, 3); ctx.lineTo(8, 3);
+          ctx.lineTo(10, 0); ctx.lineTo(6, -2); ctx.closePath();
+          ctx.fillStyle = item.color; ctx.globalAlpha = 0.6; ctx.fill();
+          ctx.strokeStyle = item.color; ctx.globalAlpha = 0.9; ctx.lineWidth = 1; ctx.stroke();
+          ctx.globalAlpha = 1; ctx.restore();
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        t += 0.02;
+        selectionTimer += 0.015;
+
+        // Cycle selected items
+        selectedIdx = Math.floor(selectionTimer) % items.length;
+        var selProgress = selectionTimer % 1;
+
+        // "CLOSET" label
+        ctx.font = '7px JetBrains Mono';
+        ctx.fillStyle = T + '0.35)';
+        ctx.textAlign = 'center';
+        ctx.fillText('CLOSET', 70, 11);
+
+        // Arrow from closet to outfit
+        ctx.beginPath();
+        ctx.moveTo(135, 35); ctx.lineTo(150, 35);
+        ctx.strokeStyle = T + '0.25)'; ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+        // Arrow head
+        ctx.beginPath(); ctx.moveTo(147, 32); ctx.lineTo(152, 35); ctx.lineTo(147, 38);
+        ctx.strokeStyle = T + '0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        // AI brain icon in middle
+        var brainX = 143, brainY = 22;
+        ctx.beginPath(); ctx.arc(brainX, brainY, 7, 0, Math.PI * 2);
+        ctx.fillStyle = T + '0.08)'; ctx.fill();
+        ctx.strokeStyle = T + '0.3)'; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.font = '8px serif'; ctx.fillStyle = T + '0.5)';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('AI', brainX, brainY + 1);
+
+        // Draw closet items
+        items.forEach(function(item, i) {
+          var isSelected = i === selectedIdx;
+          var scale = isSelected ? 1 + Math.sin(selProgress * Math.PI) * 0.15 : 0.9;
+          drawItem(item, scale, isSelected);
+        });
+
+        // "OUTFIT" label
+        ctx.font = '7px JetBrains Mono';
+        ctx.fillStyle = T + '0.35)';
+        ctx.textAlign = 'center';
+        ctx.fillText('OUTFIT', outfitX, 11);
+
+        // Output mannequin outline
+        ctx.save(); ctx.translate(outfitX, outfitY);
+        ctx.beginPath();
+        ctx.arc(0, -14, 5, 0, Math.PI * 2);
+        ctx.strokeStyle = T + '0.2)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, 5);
+        ctx.moveTo(-8, -3); ctx.lineTo(8, -3);
+        ctx.moveTo(0, 5); ctx.lineTo(-5, 16); ctx.moveTo(0, 5); ctx.lineTo(5, 16);
+        ctx.strokeStyle = T + '0.15)'; ctx.lineWidth = 1; ctx.stroke();
+
+        // Assembled outfit glow
+        var glowAlpha = 0.15 + Math.sin(t * 3) * 0.08;
+        ctx.beginPath(); ctx.arc(0, 2, 18, 0, Math.PI * 2);
+        ctx.fillStyle = T + glowAlpha + ')'; ctx.fill();
+        ctx.restore();
+
+        // Flying sparkles
+        if (selProgress > 0.5 && selProgress < 0.7) {
+          for (var s = 0; s < 2; s++) {
+            sparkles.push({
+              x: items[selectedIdx].x + (Math.random() - 0.5) * 10,
+              y: items[selectedIdx].baseY,
+              vx: 2 + Math.random() * 2,
+              vy: (Math.random() - 0.5) * 1.5,
+              life: 1
+            });
+          }
+        }
+        for (var i = sparkles.length - 1; i >= 0; i--) {
+          var sp = sparkles[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.03;
+          if (sp.life <= 0) { sparkles.splice(i, 1); continue; }
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 1.5 * sp.life, 0, Math.PI * 2);
+          ctx.fillStyle = T + sp.life + ')'; ctx.fill();
+        }
+        if (sparkles.length > 30) sparkles.splice(0, 10);
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 2. Catalyze: multi-agent chemistry architecture ---
+    (function() {
+      var c = document.getElementById('anim-catalyze');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var t = 0;
+
+      // Central AI orchestrator
+      var center = { x: W/2, y: H/2 };
+
+      // Agent nodes in orbit
+      var agents = [
+        { label: 'ChEMBL', angle: 0, dist: 24, color: '#7A3040' },
+        { label: 'PubChem', angle: Math.PI * 0.5, dist: 24, color: '#8A4A55' },
+        { label: 'Safety', angle: Math.PI, dist: 24, color: '#904050' },
+        { label: 'OT-2', angle: Math.PI * 1.2, dist: 26, color: '#886818' },
+        { label: 'Lynx', angle: Math.PI * 1.7, dist: 26, color: '#8A7A50' },
+        { label: 'PDF', angle: Math.PI * 0.25, dist: 20, color: '#9A6068' }
+      ];
+
+      // Data messages between agents and center
+      var messages = [];
+      function spawnMessage() {
+        var a = agents[Math.floor(Math.random() * agents.length)];
+        var toCenter = Math.random() > 0.4;
+        messages.push({
+          agent: a, t: 0, speed: 0.015 + Math.random() * 0.01,
+          toCenter: toCenter
+        });
+      }
+      setInterval(spawnMessage, 350);
+
+      // Molecule floating in background
+      function drawMolecule(x, y, size, rot) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+        // Hexagon ring
+        ctx.beginPath();
+        for (var i = 0; i < 6; i++) {
+          var a = (Math.PI / 3) * i - Math.PI / 6;
+          var px = Math.cos(a) * size, py = Math.sin(a) * size;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = T + '0.12)'; ctx.lineWidth = 0.8; ctx.stroke();
+        // Bonds
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(-Math.PI/6)*size, Math.sin(-Math.PI/6)*size);
+        ctx.lineTo(Math.cos(-Math.PI/6)*size*1.6, Math.sin(-Math.PI/6)*size*1.6);
+        ctx.moveTo(Math.cos(Math.PI/2)*size, Math.sin(Math.PI/2)*size);
+        ctx.lineTo(Math.cos(Math.PI/2)*size*1.5, Math.sin(Math.PI/2)*size*1.5);
+        ctx.strokeStyle = T + '0.08)'; ctx.lineWidth = 0.6; ctx.stroke();
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        t += 0.015;
+
+        // Background molecules
+        drawMolecule(25, 14, 6, t * 0.3);
+        drawMolecule(185, 55, 5, -t * 0.2);
+        drawMolecule(35, 58, 4, t * 0.4);
+        drawMolecule(178, 12, 5, -t * 0.35);
+
+        // Connection lines from agents to center
+        agents.forEach(function(a) {
+          var ax = center.x + Math.cos(a.angle + t * 0.2) * a.dist;
+          var ay = center.y + Math.sin(a.angle + t * 0.2) * a.dist;
+          ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(ax, ay);
+          ctx.strokeStyle = T + '0.1)'; ctx.lineWidth = 0.8;
+          ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]);
+        });
+
+        // Central orchestrator
+        var cPulse = 14 + Math.sin(t * 3) * 2;
+        ctx.beginPath(); ctx.arc(center.x, center.y, cPulse, 0, Math.PI * 2);
+        ctx.fillStyle = T + '0.08)'; ctx.fill();
+        ctx.strokeStyle = T + '0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+        // Inner ring
+        ctx.beginPath(); ctx.arc(center.x, center.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = T + '0.15)'; ctx.fill();
+        ctx.font = 'bold 7px JetBrains Mono';
+        ctx.fillStyle = T + '0.8)';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('AI', center.x, center.y + 1);
+
+        // Agent nodes (orbiting)
+        agents.forEach(function(a) {
+          var ax = center.x + Math.cos(a.angle + t * 0.2) * a.dist;
+          var ay = center.y + Math.sin(a.angle + t * 0.2) * a.dist;
+          // Glow
+          ctx.beginPath(); ctx.arc(ax, ay, 8, 0, Math.PI * 2);
+          ctx.fillStyle = a.color + '15'; ctx.fill();
+          // Node
+          ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+          ctx.fillStyle = a.color + '30'; ctx.fill();
+          ctx.strokeStyle = a.color + '80'; ctx.lineWidth = 1; ctx.stroke();
+          // Label
+          ctx.font = '5.5px JetBrains Mono';
+          ctx.fillStyle = a.color + 'B0';
+          ctx.textAlign = 'center';
+          ctx.fillText(a.label, ax, ay + 13);
+        });
+
+        // Traveling messages
+        for (var i = messages.length - 1; i >= 0; i--) {
+          var m = messages[i];
+          m.t += m.speed;
+          if (m.t > 1) { messages.splice(i, 1); continue; }
+          var a = m.agent;
+          var ax = center.x + Math.cos(a.angle + t * 0.2) * a.dist;
+          var ay = center.y + Math.sin(a.angle + t * 0.2) * a.dist;
+          var fromX = m.toCenter ? ax : center.x;
+          var fromY = m.toCenter ? ay : center.y;
+          var toX = m.toCenter ? center.x : ax;
+          var toY = m.toCenter ? center.y : ay;
+          var mx = fromX + (toX - fromX) * m.t;
+          var my = fromY + (toY - fromY) * m.t;
+          var alpha = Math.sin(m.t * Math.PI);
+          ctx.beginPath(); ctx.arc(mx, my, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = a.color.slice(0, -2) + ',' + (alpha * 0.8) + ')';
+          if (a.color.length === 7) ctx.fillStyle = a.color + Math.round(alpha * 200).toString(16).padStart(2,'0');
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 3. Scale Me Maybe: Bayesian optimization + cell culture ---
+    (function() {
+      var c = document.getElementById('anim-scaleme');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var t = 0;
+
+      // Cell culture wells (mini plate)
+      var wells = [];
+      var wellCols = 6, wellRows = 3;
+      var wellStartX = 14, wellStartY = 16;
+      var wellGap = 11;
+      for (var r = 0; r < wellRows; r++) {
+        for (var cl = 0; cl < wellCols; cl++) {
+          wells.push({
+            x: wellStartX + cl * wellGap,
+            y: wellStartY + r * wellGap,
+            growth: 0.1 + Math.random() * 0.5,
+            targetGrowth: 0.3 + Math.random() * 0.7,
+            optimized: false
+          });
+        }
+      }
+
+      // Bayesian optimization curve
+      var curvePoints = [];
+      var bestY = 55;
+      for (var i = 0; i < 22; i++) {
+        var x = 95 + i * 5;
+        bestY = Math.max(10, bestY - (Math.random() * 3.5 - 0.8));
+        curvePoints.push({ x: x, y: bestY });
+      }
+
+      var optimStep = 0;
+      var optimTimer = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        t += 0.02;
+        optimTimer += 0.005;
+
+        // Optimize wells over time
+        if (optimTimer > 0.5) {
+          optimStep = Math.min(Math.floor((optimTimer - 0.5) * 4), wells.length - 1);
+          for (var i = 0; i <= optimStep; i++) {
+            wells[i].growth += (wells[i].targetGrowth - wells[i].growth) * 0.02;
+            wells[i].optimized = true;
+          }
+        }
+        if (optimStep >= wells.length - 1 && optimTimer > 8) {
+          // Reset cycle
+          optimTimer = 0;
+          optimStep = 0;
+          wells.forEach(function(w) {
+            w.growth = 0.1 + Math.random() * 0.3;
+            w.targetGrowth = 0.4 + Math.random() * 0.6;
+            w.optimized = false;
+          });
+        }
+
+        // "CULTURE" label
+        ctx.font = '6px JetBrains Mono';
+        ctx.fillStyle = T + '0.35)';
+        ctx.textAlign = 'center';
+        ctx.fillText('CULTURE PLATE', 42, 9);
+
+        // Draw wells
+        wells.forEach(function(w, i) {
+          var fillAlpha = 0.15 + w.growth * 0.5;
+          var hue = 30 + w.growth * 20;
+          // Well circle
+          ctx.beginPath(); ctx.arc(w.x, w.y, 5, 0, Math.PI * 2);
+          if (w.optimized) {
+            ctx.fillStyle = 'hsla(' + hue + ',70%,40%,' + fillAlpha + ')';
+            // Optimized ring
+            if (i <= optimStep) {
+              ctx.save();
+              ctx.beginPath(); ctx.arc(w.x, w.y, 6.5, 0, Math.PI * 2);
+              ctx.strokeStyle = T + '0.3)'; ctx.lineWidth = 0.5; ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+            ctx.fillStyle = T + '0.08)';
+          }
+          ctx.fill();
+          ctx.strokeStyle = T + '0.2)'; ctx.lineWidth = 0.5; ctx.stroke();
+
+          // Cell dots inside
+          var cellCount = Math.floor(w.growth * 4);
+          for (var c2 = 0; c2 < cellCount; c2++) {
+            var ca = (c2 / cellCount) * Math.PI * 2 + t;
+            var cr = 2 * w.growth;
+            ctx.beginPath(); ctx.arc(w.x + Math.cos(ca) * cr, w.y + Math.sin(ca) * cr, 0.8, 0, Math.PI * 2);
+            ctx.fillStyle = T + '0.5)'; ctx.fill();
+          }
+        });
+
+        // Arrow from plate to graph
+        ctx.beginPath(); ctx.moveTo(78, 28); ctx.lineTo(88, 28);
+        ctx.strokeStyle = T + '0.2)'; ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(86, 25); ctx.lineTo(90, 28); ctx.lineTo(86, 31);
+        ctx.strokeStyle = T + '0.35)'; ctx.lineWidth = 1; ctx.stroke();
+
+        // "BAYESIAN OPT" label
+        ctx.font = '6px JetBrains Mono';
+        ctx.fillStyle = T + '0.35)';
+        ctx.textAlign = 'center';
+        ctx.fillText('BAYESIAN OPT', 150, 9);
+
+        // Axes
+        ctx.beginPath();
+        ctx.moveTo(95, 62); ctx.lineTo(95, 14); // Y axis
+        ctx.moveTo(95, 62); ctx.lineTo(205, 62); // X axis
+        ctx.strokeStyle = T + '0.2)'; ctx.lineWidth = 0.8; ctx.stroke();
+
+        // Axis labels
+        ctx.font = '5px JetBrains Mono';
+        ctx.fillStyle = T + '0.25)';
+        ctx.save(); ctx.translate(92, 38); ctx.rotate(-Math.PI/2);
+        ctx.textAlign = 'center'; ctx.fillText('LOSS', 0, 0);
+        ctx.restore();
+        ctx.textAlign = 'center';
+        ctx.fillText('ITERATION', 150, 69);
+
+        // Optimization curve (draws progressively)
+        var drawUpTo = Math.min(Math.floor(optimTimer * 8), curvePoints.length);
+        if (drawUpTo > 1) {
+          ctx.beginPath();
+          ctx.moveTo(curvePoints[0].x, curvePoints[0].y);
+          for (var i = 1; i < drawUpTo; i++) {
+            ctx.lineTo(curvePoints[i].x, curvePoints[i].y);
+          }
+          ctx.strokeStyle = T + '0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+          // Confidence band
+          ctx.beginPath();
+          for (var i = 0; i < drawUpTo; i++) {
+            var bx = curvePoints[i].x, by = curvePoints[i].y;
+            i === 0 ? ctx.moveTo(bx, by - 8) : ctx.lineTo(bx, by - 8);
+          }
+          for (var i = drawUpTo - 1; i >= 0; i--) {
+            ctx.lineTo(curvePoints[i].x, curvePoints[i].y + 8);
+          }
+          ctx.closePath();
+          ctx.fillStyle = T + '0.06)'; ctx.fill();
+
+          // Current point
+          if (drawUpTo > 0) {
+            var cp = curvePoints[drawUpTo - 1];
+            ctx.beginPath(); ctx.arc(cp.x, cp.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#7A3040'; ctx.fill();
+            ctx.beginPath(); ctx.arc(cp.x, cp.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = T + '0.15)'; ctx.fill();
+          }
+        }
+
+        // Sample points (dots along curve)
+        for (var i = 0; i < drawUpTo; i += 3) {
+          var p = curvePoints[i];
+          var jitter = Math.sin(t + i) * 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y + jitter, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = T + '0.4)'; ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 4. EPI Disease Detection: GDV camera scan + classification ---
+    (function() {
+      var c = document.getElementById('anim-epi');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var t = 0;
+
+      // Hand outline (simplified fingertip silhouette)
+      var handX = 40, handY = 35;
+
+      // GDV discharge points around fingertip
+      var dischargePoints = [];
+      for (var i = 0; i < 40; i++) {
+        var angle = Math.random() * Math.PI * 2;
+        var dist = 12 + Math.random() * 18;
+        dischargePoints.push({
+          angle: angle,
+          baseDist: dist,
+          speed: 0.5 + Math.random() * 1.5,
+          brightness: 0.3 + Math.random() * 0.7,
+          size: 0.5 + Math.random() * 1.5
+        });
+      }
+
+      // Classification result area
+      var classX = 210, classY = 45;
+      var scanProgress = 0;
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        t += 0.025;
+        scanProgress = (scanProgress + 0.003) % 2; // 0-1 scanning, 1-2 result
+
+        // "GDV CAPTURE" label
+        ctx.font = '6px JetBrains Mono';
+        ctx.fillStyle = T + '0.35)';
+        ctx.textAlign = 'center';
+        ctx.fillText('GDV CAPTURE', handX, 8);
+
+        // Fingertip (oval)
+        ctx.beginPath();
+        ctx.ellipse(handX, handY, 10, 14, 0, 0, Math.PI * 2);
+        ctx.fillStyle = T + '0.08)';
+        ctx.fill();
+        ctx.strokeStyle = T + '0.25)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Fingerprint lines
+        for (var i = -3; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.ellipse(handX, handY + i * 2.5, 6 - Math.abs(i) * 0.5, 2, 0, 0, Math.PI);
+          ctx.strokeStyle = T + '0.1)';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+
+        // Electrophotonic discharge (GDV corona)
+        dischargePoints.forEach(function(dp) {
+          var pulseDist = dp.baseDist + Math.sin(t * dp.speed) * 4;
+          var px = handX + Math.cos(dp.angle + t * 0.1) * pulseDist;
+          var py = handY + Math.sin(dp.angle + t * 0.1) * pulseDist * 0.9;
+          var alpha = dp.brightness * (0.3 + Math.sin(t * dp.speed + dp.angle) * 0.3);
+
+          // Glow point
+          ctx.beginPath(); ctx.arc(px, py, dp.size, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(184,168,128,' + alpha + ')';
+          ctx.fill();
+
+          // Glow halo
+          ctx.beginPath(); ctx.arc(px, py, dp.size + 3, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(184,168,128,' + (alpha * 0.2) + ')';
+          ctx.fill();
+
+          // Connection to fingertip
+          if (Math.random() > 0.97) {
+            ctx.beginPath();
+            ctx.moveTo(handX + Math.cos(dp.angle) * 10, handY + Math.sin(dp.angle) * 14);
+            ctx.lineTo(px, py);
+            ctx.strokeStyle = 'rgba(184,168,128,' + (alpha * 0.3) + ')';
+            ctx.lineWidth = 0.3;
+            ctx.stroke();
+          }
+        });
+
+        // Corona outer ring
+        var ringAlpha = 0.08 + Math.sin(t * 2) * 0.04;
+        ctx.beginPath(); ctx.arc(handX, handY, 28, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(184,168,128,' + ringAlpha + ')';
+        ctx.lineWidth = 1; ctx.stroke();
+
+        // Arrow to classifier
+        ctx.beginPath(); ctx.moveTo(70, 35); ctx.lineTo(85, 35);
+        ctx.strokeStyle = T + '0.2)'; ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(82, 32); ctx.lineTo(87, 35); ctx.lineTo(82, 38);
+        ctx.strokeStyle = T + '0.35)'; ctx.lineWidth = 1; ctx.stroke();
+
+        // ML classifier box
+        ctx.font = '6px JetBrains Mono';
+        ctx.fillStyle = T + '0.35)';
+        ctx.textAlign = 'center';
+        ctx.fillText('CLASSIFIER', 115, 8);
+
+        // Neural net mini diagram
+        var nnX = 92, nnY = 32;
+        var layers = [3, 5, 5, 2];
+        var layerGap = 14;
+        layers.forEach(function(count, li) {
+          var lx = nnX + li * layerGap;
+          for (var ni = 0; ni < count; ni++) {
+            var ny = nnY + (ni - (count-1)/2) * 10;
+            ctx.beginPath(); ctx.arc(lx, ny, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = T + '0.2)'; ctx.fill();
+            ctx.strokeStyle = T + '0.3)'; ctx.lineWidth = 0.5; ctx.stroke();
+            // Connections to next layer
+            if (li < layers.length - 1) {
+              var nextCount = layers[li + 1];
+              for (var nj = 0; nj < nextCount; nj++) {
+                var nny = nnY + (nj - (nextCount-1)/2) * 10;
+                ctx.beginPath(); ctx.moveTo(lx + 2.5, ny); ctx.lineTo(nnX + (li+1)*layerGap - 2.5, nny);
+                ctx.strokeStyle = T + '0.06)'; ctx.lineWidth = 0.4; ctx.stroke();
+              }
+            }
+          }
+        });
+
+        // Traveling signal through network
+        var sigLayer = Math.floor((t * 2) % 4);
+        var sigProgress = (t * 2) % 1;
+        if (sigLayer < layers.length - 1) {
+          var slx = nnX + sigLayer * layerGap;
+          var nlx = nnX + (sigLayer + 1) * layerGap;
+          var sni = Math.floor(Math.random() * layers[sigLayer]);
+          var sny = nnY + (sni - (layers[sigLayer]-1)/2) * 10;
+          var tni = Math.floor(Math.random() * layers[sigLayer+1]);
+          var tny = nnY + (tni - (layers[sigLayer+1]-1)/2) * 10;
+          var sx = slx + (nlx - slx) * sigProgress;
+          var sy = sny + (tny - sny) * sigProgress;
+          ctx.beginPath(); ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(184,168,128,0.6)'; ctx.fill();
+        }
+
+        // Arrow to result
+        ctx.beginPath(); ctx.moveTo(142, 35); ctx.lineTo(152, 35);
+        ctx.strokeStyle = T + '0.2)'; ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+        // Result output
+        ctx.font = '6px JetBrains Mono';
+        ctx.fillStyle = T + '0.35)';
+        ctx.textAlign = 'center';
+        ctx.fillText('OUTPUT', 182, 8);
+
+        // Two result bars (Healthy vs Diabetic)
+        var resultX = 158, barW = 45, barH = 8;
+        var healthyConf = 0.35 + Math.sin(t * 0.8) * 0.1;
+        var diabeticConf = 0.65 + Math.sin(t * 0.8) * -0.1;
+
+        // Healthy bar
+        ctx.fillStyle = T + '0.08)';
+        ctx.fillRect(resultX, 22, barW, barH);
+        ctx.fillStyle = 'rgba(168,136,46,0.3)';
+        ctx.fillRect(resultX, 22, barW * healthyConf, barH);
+        ctx.strokeStyle = T + '0.15)'; ctx.lineWidth = 0.5;
+        ctx.strokeRect(resultX, 22, barW, barH);
+        ctx.font = '5px JetBrains Mono';
+        ctx.fillStyle = 'rgba(168,136,46,0.6)';
+        ctx.textAlign = 'left';
+        ctx.fillText('HEALTHY', resultX, 19);
+
+        // Diabetic bar
+        ctx.fillStyle = T + '0.08)';
+        ctx.fillRect(resultX, 40, barW, barH);
+        ctx.fillStyle = 'rgba(180,100,112,0.3)';
+        ctx.fillRect(resultX, 40, barW * diabeticConf, barH);
+        ctx.strokeStyle = T + '0.15)'; ctx.lineWidth = 0.5;
+        ctx.strokeRect(resultX, 40, barW, barH);
+        ctx.font = '5px JetBrains Mono';
+        ctx.fillStyle = 'rgba(180,100,112,0.6)';
+        ctx.textAlign = 'left';
+        ctx.fillText('DIABETIC', resultX, 37);
+
+        // Confidence percentages
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(168,136,46,0.5)';
+        ctx.fillText(Math.round(healthyConf * 100) + '%', resultX + barW - 2, 28);
+        ctx.fillStyle = 'rgba(180,100,112,0.5)';
+        ctx.fillText(Math.round(diabeticConf * 100) + '%', resultX + barW - 2, 46);
+
+        // Accuracy badge
+        ctx.font = 'bold 7px JetBrains Mono';
+        ctx.fillStyle = T + '0.5)';
+        ctx.textAlign = 'center';
+        ctx.fillText('n=111', 182, 58);
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+  })(); // end aiCardAnimations
+
+  // ============================================
+  //  2 NEUROSCIENCE PROJECT CARD ANIMATIONS
+  // ============================================
+  (function neuroCardAnimations() {
+    var C = 'rgba(130,115,75,';  // cyan shorthand (darkened)
+    var R = 'rgba(145,65,78,';  // red shorthand (darkened)
+
+    // --- 1. Wearable TMS: brain cap with magnetic pulses ---
+    (function() {
+      var cv = document.getElementById('anim-tms');
+      if (!cv) return;
+      var ctx = cv.getContext('2d');
+      var W = cv.width, H = cv.height;
+      var t = 0;
+
+      // TMS coil positions on the cap
+      var coils = [
+        { angle: -0.8, label: 'F3' },
+        { angle: -0.3, label: 'Fz' },
+        { angle: 0.2, label: 'F4' },
+        { angle: -1.2, label: 'T3' },
+        { angle: 0.6, label: 'T4' },
+        { angle: -0.5, label: 'P3' },
+        { angle: 0.1, label: 'Pz' }
+      ];
+
+      // Pulse particles
+      var pulses = [];
+      function spawnPulse() {
+        var coil = coils[Math.floor(Math.random() * coils.length)];
+        var cx = 70, cy = 38;
+        var headR = 24;
+        var sx = cx + Math.cos(coil.angle - Math.PI/2) * (headR + 3);
+        var sy = cy + Math.sin(coil.angle - Math.PI/2) * headR * 0.7;
+        pulses.push({
+          x: sx, y: sy,
+          tx: cx + Math.cos(coil.angle - Math.PI/2) * (headR - 10),
+          ty: cy + Math.sin(coil.angle - Math.PI/2) * (headR - 10) * 0.7,
+          t: 0, speed: 0.025 + Math.random() * 0.02
+        });
+      }
+      setInterval(spawnPulse, 250);
+
+      // Tau tangles and amyloid plaques (target area)
+      var plaques = [];
+      for (var i = 0; i < 8; i++) {
+        plaques.push({
+          x: 65 + (Math.random() - 0.5) * 25,
+          y: 35 + (Math.random() - 0.5) * 18,
+          size: 1.5 + Math.random() * 2,
+          opacity: 0.4 + Math.random() * 0.3,
+          disrupted: 0
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        t += 0.02;
+        var cx = 70, cy = 38, headR = 24;
+
+        // --- Left side: Head with TMS cap ---
+        // Head silhouette
+        ctx.beginPath();
+        ctx.arc(cx, cy, headR, Math.PI, 0);
+        ctx.lineTo(cx + headR, cy + 8);
+        ctx.quadraticCurveTo(cx + headR - 4, cy + 16, cx + 8, cy + 16);
+        ctx.lineTo(cx - 8, cy + 16);
+        ctx.quadraticCurveTo(cx - headR + 4, cy + 16, cx - headR, cy + 8);
+        ctx.closePath();
+        ctx.fillStyle = C + '0.1)'; ctx.fill();
+        ctx.strokeStyle = C + '0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        // Cap grid lines
+        for (var i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.arc(cx + i * 8, cy - 5, headR + 2, Math.PI + 0.3, -0.3);
+          ctx.strokeStyle = C + '0.2)'; ctx.lineWidth = 0.8; ctx.stroke();
+        }
+
+        // TMS coils on cap
+        coils.forEach(function(coil) {
+          var coilX = cx + Math.cos(coil.angle - Math.PI/2) * (headR + 2);
+          var coilY = cy + Math.sin(coil.angle - Math.PI/2) * headR * 0.7;
+          var glow = 0.3 + Math.sin(t * 4 + coil.angle * 3) * 0.2;
+          // Coil ring
+          ctx.beginPath(); ctx.arc(coilX, coilY, 4, 0, Math.PI * 2);
+          ctx.fillStyle = C + '0.2)'; ctx.fill();
+          ctx.strokeStyle = C + (glow + 0.2) + ')'; ctx.lineWidth = 1.5; ctx.stroke();
+          // Label
+          ctx.font = '4px JetBrains Mono';
+          ctx.fillStyle = C + '0.3)';
+          ctx.textAlign = 'center';
+          ctx.fillText(coil.label, coilX, coilY - 6);
+        });
+
+        // Plaques inside brain (being disrupted by pulses)
+        plaques.forEach(function(p) {
+          p.disrupted *= 0.98;
+          var shrink = 1 - p.disrupted * 0.5;
+          var alpha = p.opacity * shrink;
+          // Amyloid plaque (irregular blob)
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * shrink, 0, Math.PI * 2);
+          ctx.fillStyle = R + alpha + ')'; ctx.fill();
+          // Tau tangle lines
+          ctx.beginPath();
+          ctx.moveTo(p.x - p.size, p.y);
+          ctx.quadraticCurveTo(p.x, p.y - p.size * 2, p.x + p.size, p.y);
+          ctx.strokeStyle = R + (alpha * 0.5) + ')';
+          ctx.lineWidth = 0.5; ctx.stroke();
+        });
+
+        // TMS pulses traveling inward
+        for (var i = pulses.length - 1; i >= 0; i--) {
+          var p = pulses[i];
+          p.t += p.speed;
+          if (p.t > 1) {
+            // Disrupt nearby plaques
+            plaques.forEach(function(pl) {
+              var dx = pl.x - p.tx, dy = pl.y - p.ty;
+              if (Math.sqrt(dx*dx + dy*dy) < 12) pl.disrupted = Math.min(pl.disrupted + 0.3, 1);
+            });
+            pulses.splice(i, 1); continue;
+          }
+          var px = p.x + (p.tx - p.x) * p.t;
+          var py = p.y + (p.ty - p.y) * p.t;
+          var alpha = Math.sin(p.t * Math.PI);
+          // Magnetic field rings
+          ctx.beginPath(); ctx.arc(px, py, 3 + p.t * 4, 0, Math.PI * 2);
+          ctx.strokeStyle = C + (alpha * 0.5) + ')'; ctx.lineWidth = 0.8; ctx.stroke();
+          // Core dot
+          ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = C + (alpha * 0.9) + ')'; ctx.fill();
+        }
+
+        // --- Right side: Waveform showing treatment effect ---
+        var graphX = 145, graphY = 12, graphW = 95, graphH = 48;
+
+        ctx.font = '5px JetBrains Mono';
+        ctx.fillStyle = C + '0.6)';
+        ctx.textAlign = 'center';
+        ctx.fillText('TREATMENT RESPONSE', graphX + graphW/2, graphY);
+
+        // Axes
+        ctx.beginPath();
+        ctx.moveTo(graphX, graphY + graphH); ctx.lineTo(graphX, graphY + 8);
+        ctx.moveTo(graphX, graphY + graphH); ctx.lineTo(graphX + graphW, graphY + graphH);
+        ctx.strokeStyle = C + '0.35)'; ctx.lineWidth = 0.8; ctx.stroke();
+
+        // Cognitive score curve (improving over time)
+        ctx.beginPath();
+        for (var x = 0; x < graphW; x++) {
+          var progress = x / graphW;
+          var baseline = graphH * 0.7;
+          var improvement = Math.pow(progress, 0.6) * graphH * 0.4;
+          var noise = Math.sin(x * 0.3 + t * 2) * 2;
+          var y = graphY + graphH - (baseline - improvement * 0.5) + noise;
+          x === 0 ? ctx.moveTo(graphX + x, y) : ctx.lineTo(graphX + x, y);
+        }
+        ctx.strokeStyle = C + '0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        // Plaque reduction curve
+        ctx.beginPath();
+        for (var x = 0; x < graphW; x++) {
+          var progress = x / graphW;
+          var plaqueLevel = graphH * 0.3 + (1 - Math.pow(progress, 0.8)) * graphH * 0.35;
+          var noise = Math.sin(x * 0.4 + t) * 1.5;
+          var y = graphY + graphH - plaqueLevel + noise;
+          x === 0 ? ctx.moveTo(graphX + x, y) : ctx.lineTo(graphX + x, y);
+        }
+        ctx.strokeStyle = R + '0.4)'; ctx.lineWidth = 1; ctx.stroke();
+
+        // Legend
+        ctx.fillStyle = C + '0.4)';
+        ctx.font = '4.5px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillRect(graphX + 5, graphY + graphH + 4, 8, 2);
+        ctx.fillText('Cognition', graphX + 16, graphY + graphH + 7);
+        ctx.fillStyle = R + '0.4)';
+        ctx.fillRect(graphX + 55, graphY + graphH + 4, 8, 2);
+        ctx.fillText('Plaques', graphX + 66, graphY + graphH + 7);
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // --- 2. GSR Mood Detection: palm + sensor + emotion readout ---
+    (function() {
+      var cv = document.getElementById('anim-gsr');
+      if (!cv) return;
+      var ctx = cv.getContext('2d');
+      var W = cv.width, H = cv.height;
+      var t = 0;
+
+      // GSR signal buffer
+      var gsrBuffer = [];
+      for (var i = 0; i < 100; i++) gsrBuffer.push(0.5);
+
+      // Emotion states cycling
+      var emotions = [
+        { label: 'CALM', color: C, level: 0.3 },
+        { label: 'STRESS', color: R, level: 0.8 },
+        { label: 'FOCUS', color: 'rgba(168,136,46,', level: 0.5 },
+        { label: 'ANXIOUS', color: R, level: 0.9 },
+        { label: 'RELAXED', color: C, level: 0.2 }
+      ];
+      var currentEmotion = 0;
+      var emotionTimer = 0;
+      var targetLevel = emotions[0].level;
+
+      // Electrode contact points on palm
+      var electrodes = [
+        { x: 45, y: 32 },
+        { x: 55, y: 38 }
+      ];
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        t += 0.025;
+        emotionTimer += 0.003;
+
+        if (emotionTimer > 1) {
+          emotionTimer = 0;
+          currentEmotion = (currentEmotion + 1) % emotions.length;
+          targetLevel = emotions[currentEmotion].level;
+        }
+
+        var emo = emotions[currentEmotion];
+        var palmX = 48, palmY = 35;
+
+        // --- Left: Palm with GSR sensor ---
+        ctx.font = '5px JetBrains Mono';
+        ctx.fillStyle = C + '0.3)';
+        ctx.textAlign = 'center';
+        ctx.fillText('GSR SENSOR', palmX, 8);
+
+        // Palm outline
+        ctx.save(); ctx.translate(palmX, palmY);
+        ctx.beginPath();
+        // Simple palm shape
+        ctx.moveTo(-12, 15); ctx.quadraticCurveTo(-14, 5, -10, -5);
+        ctx.quadraticCurveTo(-11, -14, -7, -18);  // index
+        ctx.quadraticCurveTo(-5, -14, -4, -8);
+        ctx.quadraticCurveTo(-3, -16, 0, -20);    // middle
+        ctx.quadraticCurveTo(2, -16, 3, -8);
+        ctx.quadraticCurveTo(4, -15, 7, -17);     // ring
+        ctx.quadraticCurveTo(9, -13, 8, -6);
+        ctx.quadraticCurveTo(10, -10, 13, -12);   // pinky
+        ctx.quadraticCurveTo(15, -8, 12, -2);
+        ctx.quadraticCurveTo(14, 5, 12, 15);
+        ctx.closePath();
+        ctx.fillStyle = C + '0.04)'; ctx.fill();
+        ctx.strokeStyle = C + '0.2)'; ctx.lineWidth = 0.8; ctx.stroke();
+
+        // Palm lines
+        ctx.beginPath();
+        ctx.moveTo(-8, 4); ctx.quadraticCurveTo(0, 0, 8, 2);
+        ctx.moveTo(-6, 8); ctx.quadraticCurveTo(2, 6, 10, 8);
+        ctx.strokeStyle = C + '0.08)'; ctx.lineWidth = 0.4; ctx.stroke();
+        ctx.restore();
+
+        // Electrode pads
+        electrodes.forEach(function(e) {
+          var pulse = Math.sin(t * 5) * 0.2;
+          ctx.beginPath(); ctx.arc(e.x, e.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = C + (0.15 + pulse) + ')'; ctx.fill();
+          ctx.strokeStyle = C + '0.4)'; ctx.lineWidth = 0.8; ctx.stroke();
+          // Signal arcs
+          if (Math.sin(t * 3 + e.x) > 0.3) {
+            ctx.beginPath(); ctx.arc(e.x, e.y, 7, -0.5, 0.5);
+            ctx.strokeStyle = C + '0.2)'; ctx.lineWidth = 0.5; ctx.stroke();
+          }
+        });
+
+        // Wire from electrodes to graph
+        ctx.beginPath();
+        ctx.moveTo(65, 35); ctx.lineTo(82, 35);
+        ctx.strokeStyle = C + '0.15)'; ctx.lineWidth = 0.8;
+        ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
+
+        // --- Right: GSR waveform + emotion readout ---
+        var graphX = 88, graphY = 8, graphW = 100, graphH = 35;
+
+        // Update GSR buffer
+        var currentGSR = gsrBuffer[gsrBuffer.length - 1];
+        currentGSR += (targetLevel - currentGSR) * 0.03 + (Math.random() - 0.5) * 0.04;
+        currentGSR = Math.max(0.1, Math.min(0.95, currentGSR));
+        gsrBuffer.push(currentGSR);
+        if (gsrBuffer.length > 100) gsrBuffer.shift();
+
+        // GSR label
+        ctx.font = '5px JetBrains Mono';
+        ctx.fillStyle = C + '0.3)';
+        ctx.textAlign = 'center';
+        ctx.fillText('CONDUCTANCE', graphX + graphW/2, graphY);
+
+        // Waveform
+        ctx.beginPath();
+        for (var i = 0; i < gsrBuffer.length; i++) {
+          var x = graphX + (i / gsrBuffer.length) * graphW;
+          var y = graphY + graphH - gsrBuffer[i] * graphH + 5;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = emo.color + '0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        // Fill under curve
+        ctx.lineTo(graphX + graphW, graphY + graphH + 5);
+        ctx.lineTo(graphX, graphY + graphH + 5);
+        ctx.closePath();
+        ctx.fillStyle = emo.color + '0.05)'; ctx.fill();
+
+        // Axes
+        ctx.beginPath();
+        ctx.moveTo(graphX, graphY + graphH + 5); ctx.lineTo(graphX, graphY + 5);
+        ctx.moveTo(graphX, graphY + graphH + 5); ctx.lineTo(graphX + graphW, graphY + graphH + 5);
+        ctx.strokeStyle = C + '0.12)'; ctx.lineWidth = 0.5; ctx.stroke();
+
+        // Emotion readout
+        var readoutY = 55;
+        ctx.font = 'bold 9px JetBrains Mono';
+        ctx.fillStyle = emo.color + '0.7)';
+        ctx.textAlign = 'center';
+        ctx.fillText(emo.label, graphX + graphW/2, readoutY);
+
+        // Confidence bar
+        var barW = 60, barH = 4;
+        var barX = graphX + graphW/2 - barW/2;
+        ctx.fillStyle = C + '0.06)';
+        ctx.fillRect(barX, readoutY + 4, barW, barH);
+        var conf = 0.6 + Math.sin(t * 1.5) * 0.15;
+        ctx.fillStyle = emo.color + '0.3)';
+        ctx.fillRect(barX, readoutY + 4, barW * conf, barH);
+        ctx.strokeStyle = C + '0.1)'; ctx.lineWidth = 0.5;
+        ctx.strokeRect(barX, readoutY + 4, barW, barH);
+
+        // Micro-siemens value
+        ctx.font = '5px JetBrains Mono';
+        ctx.fillStyle = C + '0.3)';
+        ctx.textAlign = 'right';
+        ctx.fillText((currentGSR * 8 + 2).toFixed(1) + ' µS', graphX + graphW, readoutY + 12);
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+  })(); // end neuroCardAnimations
+
+  // ============================================
+  //  ANIMATED NEURAL NETWORK with traveling signals
+  // ============================================
+  (function createAnimatedNeuralNet() {
+    var svg = document.getElementById('miniNeuralNet');
+    if (!svg) return;
+    var layers = [3, 5, 7, 5, 3];
+    var width = 300, height = 200;
+    var layerSpacing = width / (layers.length + 1);
+    var nodePositions = [];
+    var edgeElements = [];
+    var nodeElements = [];
+
+    // Colors for layers: input -> hidden -> output
+    var layerColors = ['#7A3040', '#8A4A55', '#9A6068', '#8A4A55', '#7A3040'];
+
+    layers.forEach(function(count, layerIdx) {
+      var x = layerSpacing * (layerIdx + 1);
+      var layerHeight = height / (count + 1);
+      var layerNodes = [];
+      for (var i = 0; i < count; i++) {
+        layerNodes.push({ x: x, y: layerHeight * (i + 1), layer: layerIdx, idx: i });
+      }
+      nodePositions.push(layerNodes);
+    });
+
+    // Draw edges
+    for (var l = 0; l < nodePositions.length - 1; l++) {
+      nodePositions[l].forEach(function(from, fi) {
+        nodePositions[l + 1].forEach(function(to, ti) {
+          var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', from.x);
+          line.setAttribute('y1', from.y);
+          line.setAttribute('x2', to.x);
+          line.setAttribute('y2', to.y);
+          line.setAttribute('class', 'mini-nn-edge');
+          line.dataset.fromLayer = from.layer;
+          line.dataset.fromIdx = fi;
+          line.dataset.toLayer = to.layer;
+          line.dataset.toIdx = ti;
+          svg.appendChild(line);
+          edgeElements.push({ el: line, from: from, to: to });
+        });
+      });
+    }
+
+    // Draw nodes
+    nodePositions.forEach(function(layer, li) {
+      layer.forEach(function(node, ni) {
+        var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', node.x);
+        circle.setAttribute('cy', node.y);
+        circle.setAttribute('r', 7);
+        circle.setAttribute('class', 'mini-nn-node');
+        circle.style.fill = 'rgba(154,80,92,0.05)';
+        circle.style.stroke = layerColors[li];
+        svg.appendChild(circle);
+        nodeElements.push({ el: circle, node: node });
+
+        // Hover: highlight connected edges
+        circle.addEventListener('mouseenter', function() {
+          circle.style.fill = 'rgba(154,80,92,0.3)';
+          circle.setAttribute('r', 10);
+          edgeElements.forEach(function(e) {
+            if ((e.from.layer === li && e.from.idx === ni) ||
+                (e.to.layer === li && e.to.idx === ni)) {
+              e.el.classList.add('active-edge');
+            }
+          });
+        });
+        circle.addEventListener('mouseleave', function() {
+          circle.style.fill = 'rgba(154,80,92,0.05)';
+          circle.setAttribute('r', 7);
+          edgeElements.forEach(function(e) {
+            e.el.classList.remove('active-edge');
+          });
+        });
+      });
+    });
+
+    // Traveling signal animations
+    var signals = [];
+    function createSignal() {
+      var layerFrom = Math.floor(Math.random() * (nodePositions.length - 1));
+      var from = nodePositions[layerFrom][Math.floor(Math.random() * nodePositions[layerFrom].length)];
+      var to = nodePositions[layerFrom + 1][Math.floor(Math.random() * nodePositions[layerFrom + 1].length)];
+
+      var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('r', 3);
+      circle.setAttribute('class', 'nn-signal');
+      svg.appendChild(circle);
+
+      var signal = { el: circle, from: from, to: to, t: 0, speed: 0.015 + Math.random() * 0.02 };
+      signals.push(signal);
+    }
+
+    // Create initial signals
+    for (var s = 0; s < 8; s++) createSignal();
+
+    function animateSignals() {
+      signals.forEach(function(sig, i) {
+        sig.t += sig.speed;
+        if (sig.t >= 1) {
+          // Chain: pick a new destination in the next layer
+          var nextLayer = sig.to.layer + 1;
+          if (nextLayer < nodePositions.length) {
+            sig.from = sig.to;
+            sig.to = nodePositions[nextLayer][Math.floor(Math.random() * nodePositions[nextLayer].length)];
+            sig.t = 0;
+          } else {
+            // Restart from input layer
+            sig.from = nodePositions[0][Math.floor(Math.random() * nodePositions[0].length)];
+            sig.to = nodePositions[1][Math.floor(Math.random() * nodePositions[1].length)];
+            sig.t = 0;
+          }
+        }
+        var x = sig.from.x + (sig.to.x - sig.from.x) * sig.t;
+        var y = sig.from.y + (sig.to.y - sig.from.y) * sig.t;
+        sig.el.setAttribute('cx', x);
+        sig.el.setAttribute('cy', y);
+        sig.el.setAttribute('r', 2 + Math.sin(sig.t * Math.PI) * 2);
+        sig.el.style.opacity = 0.3 + Math.sin(sig.t * Math.PI) * 0.7;
+      });
+      requestAnimationFrame(animateSignals);
+    }
+    animateSignals();
+  })();
+
+  // ============================================
+  //  LIVE EEG WAVEFORM with real-time animation
+  // ============================================
+  (function createLiveEeg() {
+    var svg = document.getElementById('miniEeg');
+    var container = document.getElementById('miniEegContainer');
+    var cursorLine = document.getElementById('eegCursor');
+    var readout = document.getElementById('eegReadout');
+    if (!svg) return;
+
+    var width = 300, height = 160;
+    var channels = [
+      { freq: 4, amp: 22, color: '#8A7A50', label: 'Theta (4Hz)', phase: 0 },
+      { freq: 10, amp: 16, color: '#904050', label: 'Alpha (10Hz)', phase: 1.5 },
+      { freq: 18, amp: 10, color: '#7A3040', label: 'Beta (18Hz)', phase: 3.0 }
+    ];
+
+    // Draw baselines and labels
+    channels.forEach(function(ch, i) {
+      var centerY = (height / 4) * (i + 1);
+      var baseline = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      baseline.setAttribute('x1', 25);
+      baseline.setAttribute('y1', centerY);
+      baseline.setAttribute('x2', width);
+      baseline.setAttribute('y2', centerY);
+      baseline.setAttribute('class', 'eeg-baseline');
+      svg.appendChild(baseline);
+
+      var label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', 0);
+      label.setAttribute('y', centerY - ch.amp - 6);
+      label.setAttribute('class', 'eeg-channel-label');
+      label.style.fill = ch.color;
+      label.style.opacity = '0.8';
+      label.textContent = 'Ch' + (i + 1);
+      svg.appendChild(label);
+    });
+
+    // Create path elements for each channel
+    var paths = channels.map(function(ch, i) {
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', 'mini-eeg-wave mini-eeg-wave-' + (i + 1));
+      svg.appendChild(path);
+      return path;
+    });
+
+    // Animate waveforms continuously
+    var time = 0;
+    function animateEeg() {
+      time += 0.03;
+      channels.forEach(function(ch, i) {
+        var centerY = (height / 4) * (i + 1);
+        var points = [];
+        var steps = 200;
+        for (var s = 0; s <= steps; s++) {
+          var x = 25 + (s / steps) * (width - 25);
+          var t = (s / steps) * Math.PI * 2 * ch.freq + time * ch.freq * 0.5 + ch.phase;
+          var noise = Math.sin(t * 3.7 + i * 2.1) * (ch.amp * 0.2) + Math.sin(t * 0.3) * (ch.amp * 0.15);
+          var y = centerY + Math.sin(t) * ch.amp + noise;
+          points.push(x.toFixed(1) + ',' + y.toFixed(1));
+        }
+        paths[i].setAttribute('d', 'M' + points.join(' L'));
+      });
+      requestAnimationFrame(animateEeg);
+    }
+    animateEeg();
+
+    // Interactive cursor
+    if (container) {
+      container.addEventListener('mousemove', function(e) {
+        var rect = container.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        cursorLine.style.left = x + 'px';
+
+        // Show simulated voltage readout
+        var freq = (x / rect.width * 30 + 2).toFixed(1);
+        var amp = (Math.sin(time + x * 0.05) * 50 + 50).toFixed(0);
+        readout.textContent = freq + 'Hz | ' + amp + '\u00B5V';
+      });
+    }
+  })();
+
+  /* ================================================================
+     HERO CANVAS — Design 2: Interactive Brain Burst
+     A brain that shakes and explodes elements on click
+     ================================================================ */
+  (function() {
+    var cv = document.getElementById('hero-anim');
+    if (!cv) return;
+    var ctx = cv.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W, H, cx, cy;
+
+    function resize() {
+      var r = cv.getBoundingClientRect();
+      W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = W * 0.45; cy = H * 0.45;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function isDk() { return !document.body.classList.contains('light-mode'); }
+    function C(d, l) { return isDk() ? d : l; }
+
+    // ── State ──
+    var opened = false;
+    var openT = 0;         // 0 = closed, 1 = fully open
+    var shakeT = 0;
+    var burstFlash = 0;
+    var clickCount = 0;
+    var lidAngle = 0;      // 0 = closed, ~2.2 = fully open (radians)
+
+    // ── Hint pulse (before first click) ──
+    var hintAlpha = 1;
+
+    // ── Burst particles (explosion debris) ──
+    var debris = [];
+    function spawnDebris() {
+      debris = [];
+      for (var i = 0; i < 50; i++) {
+        var ang = Math.random() * Math.PI * 2;
+        var spd = 2 + Math.random() * 6;
+        debris.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2,
+          r: 1 + Math.random() * 3,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.012,
+          color: Math.random() > 0.5 ? 'gold' : 'rose'
+        });
+      }
+    }
+
+    // ── Elements that burst out ──
+    var items = [
+      { type: 'pipette',  targetX: 0.15, targetY: 0.18, rot: -0.3 },
+      { type: 'plate',    targetX: 0.78, targetY: 0.70, rot: 0.05 },
+      { type: 'robot',    targetX: 0.12, targetY: 0.72, rot: 0.2 },
+      { type: 'ecg',      targetX: 0.80, targetY: 0.16, rot: -0.1 },
+      { type: 'dna',      targetX: 0.85, targetY: 0.44, rot: 0.15 },
+      { type: 'network',  targetX: 0.18, targetY: 0.48, rot: -0.08 },
+      { type: 'eeg',      targetX: 0.50, targetY: 0.88, rot: 0 },
+      { type: 'molecule', targetX: 0.55, targetY: 0.12, rot: 0.3 },
+      { type: 'airplane', targetX: 0.42, targetY: 0.12, rot: -0.15 },
+      { type: 'f1car',    targetX: 0.62, targetY: 0.76, rot: 0.05 },
+      { type: 'curry',    targetX: 0.82, targetY: 0.52, rot: 0.1 },
+      { type: 'books',    targetX: 0.35, targetY: 0.78, rot: -0.05 }
+    ];
+
+    // Physics state for each item
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var ang = (i / items.length) * Math.PI * 2 - Math.PI / 2;
+      it.x = cx; it.y = cy;
+      it.vx = Math.cos(ang) * (8 + Math.random() * 5);
+      it.vy = Math.sin(ang) * (8 + Math.random() * 5) - 3;
+      it.scale = 0;
+      it.alpha = 0;
+      it.bob = Math.random() * Math.PI * 2;
+      it.bobSpeed = 0.5 + Math.random() * 0.5;
+    }
+
+    // ── Background ambient particles ──
+    var ambient = [];
+    for (var i = 0; i < 35; i++) {
+      ambient.push({
+        x: Math.random() * 1200, y: Math.random() * 900,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.2,
+        r: 0.8 + Math.random() * 1.5,
+        a: 0.1 + Math.random() * 0.2
+      });
+    }
+
+    // ── Click handler ──
+    cv.addEventListener('click', function(e) {
+      var rect = cv.getBoundingClientRect();
+      var mx = e.clientX - rect.left;
+      var my = e.clientY - rect.top;
+
+      if (!opened) {
+        // Open: burst out
+        opened = true;
+        clickCount++;
+        burstFlash = 1;
+        // hintAlpha fades out gradually in the draw loop
+        spawnDebris();
+        // Reset item positions to center with burst velocities
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var ang = (i / items.length) * Math.PI * 2 - Math.PI / 2;
+          it.x = cx; it.y = cy;
+          it.vx = Math.cos(ang) * (10 + Math.random() * 6);
+          it.vy = Math.sin(ang) * (10 + Math.random() * 6) - 4;
+          it.scale = 0.3;
+          it.alpha = 1;
+        }
+      } else {
+        // Close: pull everything back
+        opened = false;
+        burstFlash = 0.5;
+      }
+    });
+
+    // ── Draw box with lid ──
+    function drawBrainClosed(t, shake) {
+      var S = Math.min(W, H) * 0.13;
+      var lc = C('rgba(184,168,128,', 'rgba(90,75,45,');
+      var gc = C('rgba(168,136,46,', 'rgba(100,85,20,');
+      var rc = C('rgba(154,80,92,', 'rgba(100,40,55,');
+      var sx = Math.sin(shake * 15) * shake * 5;
+      var sy = Math.cos(shake * 18) * shake * 3;
+
+      // Box dimensions (isometric-ish 3D)
+      var bw = S * 1.6;   // half-width
+      var bh = S * 1.1;   // body height
+      var bd = S * 0.5;   // depth offset (3D effect)
+      var lidH = S * 0.2; // lid thickness
+
+      ctx.save();
+      ctx.translate(cx + sx, cy + sy);
+
+      // ── Glow from inside (stronger when lid rattles) ──
+      var pulse = 0.5 + Math.sin(t * 2) * 0.3;
+      var glowR = S * 2.5;
+      var grad = ctx.createRadialGradient(0, -bh * 0.3, S * 0.3, 0, -bh * 0.3, glowR);
+      var glowStr = opened ? 0.04 : (0.08 + shake * 0.3) * pulse;
+      grad.addColorStop(0, C('rgba(168,136,46,' + glowStr + ')', 'rgba(100,85,20,' + (glowStr * 0.7) + ')'));
+      grad.addColorStop(0.4, C('rgba(154,80,92,' + (glowStr * 0.3) + ')', 'rgba(100,40,55,' + (glowStr * 0.2) + ')'));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(0, -bh * 0.3, glowR, 0, Math.PI * 2); ctx.fill();
+
+      // ── Light leaking from seam (before open) ──
+      if (!opened && lidAngle < 0.3) {
+        var leakPulse = 0.4 + Math.sin(t * 4) * 0.4;
+        var leakGrad = ctx.createLinearGradient(-bw, -bh * 0.5, bw, -bh * 0.5);
+        leakGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        leakGrad.addColorStop(0.3, gc + (leakPulse * 0.2 * (1 + shake * 3)) + ')');
+        leakGrad.addColorStop(0.5, rc + (leakPulse * 0.15 * (1 + shake * 3)) + ')');
+        leakGrad.addColorStop(0.7, gc + (leakPulse * 0.2 * (1 + shake * 3)) + ')');
+        leakGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = leakGrad;
+        ctx.fillRect(-bw * 1.2, -bh * 0.5 - 4, bw * 2.4, 8);
+      }
+
+      /* ── BOX BODY (3D with front, top-edge, right side) ── */
+
+      // Right side face (darker)
+      ctx.beginPath();
+      ctx.moveTo(bw, -bh * 0.5);
+      ctx.lineTo(bw + bd, -bh * 0.5 - bd * 0.6);
+      ctx.lineTo(bw + bd, bh * 0.5 - bd * 0.6);
+      ctx.lineTo(bw, bh * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = C('rgba(30,28,20,0.5)', 'rgba(200,190,170,0.4)');
+      ctx.fill();
+      ctx.strokeStyle = lc + '0.4)'; ctx.lineWidth = 1; ctx.stroke();
+
+      // Front face
+      ctx.beginPath();
+      ctx.moveTo(-bw, -bh * 0.5);
+      ctx.lineTo(bw, -bh * 0.5);
+      ctx.lineTo(bw, bh * 0.5);
+      ctx.lineTo(-bw, bh * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = C('rgba(20,18,12,0.6)', 'rgba(245,240,232,0.5)');
+      ctx.fill();
+      ctx.strokeStyle = lc + '0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // ── Decorative details on front face ──
+      // Corner brackets
+      var cb = 8;
+      var corners = [
+        [-bw + 6, -bh * 0.5 + 6], [bw - 6, -bh * 0.5 + 6],
+        [-bw + 6, bh * 0.5 - 6], [bw - 6, bh * 0.5 - 6]
+      ];
+      ctx.strokeStyle = gc + '0.3)'; ctx.lineWidth = 1;
+      for (var i = 0; i < 4; i++) {
+        var ccx = corners[i][0], ccy = corners[i][1];
+        var dx = (i % 2 === 0) ? 1 : -1;
+        var dy = (i < 2) ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(ccx, ccy + dy * cb);
+        ctx.lineTo(ccx, ccy);
+        ctx.lineTo(ccx + dx * cb, ccy);
+        ctx.stroke();
+      }
+
+      // Center emblem: hexagon with atom symbol
+      ctx.save();
+      ctx.translate(0, 0);
+      var hexR = S * 0.22;
+      ctx.beginPath();
+      for (var i = 0; i < 6; i++) {
+        var a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * hexR, Math.sin(a) * hexR);
+        else ctx.lineTo(Math.cos(a) * hexR, Math.sin(a) * hexR);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = gc + '0.35)'; ctx.lineWidth = 1; ctx.stroke();
+
+      // Orbiting ellipses inside hexagon (atom)
+      for (var i = 0; i < 3; i++) {
+        var a = (i / 3) * Math.PI + t * 0.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, hexR * 0.65, hexR * 0.2, a, 0, Math.PI * 2);
+        ctx.strokeStyle = lc + '0.2)'; ctx.lineWidth = 0.6; ctx.stroke();
+      }
+      // Center dot
+      ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = gc + (0.3 + Math.sin(t * 2) * 0.2) + ')'; ctx.fill();
+      ctx.restore();
+
+      // Label text
+      ctx.font = '8px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = lc + '0.3)';
+      ctx.fillText('SRUSTI', 0, bh * 0.5 - 10);
+      ctx.textAlign = 'start';
+
+      // Horizontal line dividers on front
+      ctx.strokeStyle = lc + '0.1)'; ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(-bw + 12, -bh * 0.15); ctx.lineTo(bw - 12, -bh * 0.15); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-bw + 12, bh * 0.15); ctx.lineTo(bw - 12, bh * 0.15); ctx.stroke();
+
+      /* ── LID (hinged at back, opens upward) ── */
+      ctx.save();
+      // Hinge point at the back-top edge of the box
+      ctx.translate(0, -bh * 0.5);
+
+      // Animate lid angle
+      var targetLid = opened ? 2.2 : 0;
+      lidAngle += (targetLid - lidAngle) * 0.06;
+
+      // Transform for lid rotation (rotates around back edge)
+      var lidY = -lidH * Math.cos(lidAngle);
+      var lidScale = Math.cos(lidAngle * 0.35); // perspective foreshortening
+
+      if (lidScale > 0.05) {
+        // Top face of lid
+        ctx.beginPath();
+        ctx.moveTo(-bw, 0);
+        ctx.lineTo(bw, 0);
+        ctx.lineTo(bw + bd * (1 - lidAngle / 2.5), lidY - bd * 0.6 * lidScale);
+        ctx.lineTo(-bw + bd * (1 - lidAngle / 2.5) * 0.3, lidY - bd * 0.6 * lidScale * 0.3);
+        ctx.closePath();
+        ctx.fillStyle = C('rgba(25,23,16,0.7)', 'rgba(235,228,215,0.6)');
+        ctx.fill();
+        ctx.strokeStyle = lc + '0.5)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+        // Front edge of lid
+        ctx.beginPath();
+        ctx.moveTo(-bw, 0);
+        ctx.lineTo(bw, 0);
+        ctx.lineTo(bw, lidY);
+        ctx.lineTo(-bw, lidY);
+        ctx.closePath();
+        ctx.fillStyle = C('rgba(30,28,20,0.5)', 'rgba(230,222,210,0.5)');
+        ctx.fill();
+        ctx.strokeStyle = lc + '0.45)'; ctx.lineWidth = 1; ctx.stroke();
+
+        // Lid latch/clasp
+        if (lidAngle < 0.5) {
+          ctx.beginPath();
+          ctx.moveTo(-6, lidY * 0.5);
+          ctx.lineTo(6, lidY * 0.5);
+          ctx.lineTo(6, lidY * 0.5 + 4);
+          ctx.lineTo(-6, lidY * 0.5 + 4);
+          ctx.closePath();
+          ctx.strokeStyle = gc + '0.4)'; ctx.lineWidth = 0.8; ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, lidY * 0.5 + 2, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = gc + '0.5)'; ctx.fill();
+        }
+      }
+
+      ctx.restore();
+
+      // ── Right side of lid ──
+      if (lidAngle > 0.1 && Math.cos(lidAngle * 0.35) > 0.05) {
+        ctx.beginPath();
+        ctx.moveTo(bw, -bh * 0.5);
+        ctx.lineTo(bw + bd, -bh * 0.5 - bd * 0.6);
+        var topLidY = -bh * 0.5 - lidH * Math.cos(lidAngle);
+        ctx.lineTo(bw + bd * (1 - lidAngle / 2.5), topLidY - bd * 0.6 * Math.cos(lidAngle * 0.35));
+        ctx.lineTo(bw, topLidY);
+        ctx.closePath();
+        ctx.fillStyle = C('rgba(35,32,22,0.4)', 'rgba(220,212,198,0.4)');
+        ctx.fill();
+        ctx.strokeStyle = lc + '0.3)'; ctx.lineWidth = 0.8; ctx.stroke();
+      }
+
+      /* ── Animated mini-icons floating inside the box ── */
+      if (!opened) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-bw + 2, -bh * 0.5 + 2, bw * 2 - 4, bh - 4);
+        ctx.clip();
+
+        var miniIcons = [
+          { icon: 'plane', phase: 0 },
+          { icon: 'car',   phase: 1.8 },
+          { icon: 'bowl',  phase: 3.6 },
+          { icon: 'book',  phase: 5.0 },
+          { icon: 'dna',   phase: 0.9 },
+          { icon: 'brain', phase: 2.7 },
+          { icon: 'beaker', phase: 4.3 },
+          { icon: 'star',  phase: 1.4 }
+        ];
+        var mAlpha = 0.15 + shake * 0.5;
+        for (var mi = 0; mi < miniIcons.length; mi++) {
+          var m = miniIcons[mi];
+          var mt = t * 0.6 + m.phase;
+          var mx = Math.sin(mt * 1.3 + mi * 2.1) * (bw * 0.7);
+          var my = Math.cos(mt * 0.9 + mi * 1.7) * (bh * 0.3);
+          var msc = 0.5 + Math.sin(t * 1.5 + mi) * 0.1;
+          var ma = mAlpha * (0.5 + Math.sin(t * 2 + mi * 0.8) * 0.3);
+          ctx.save(); ctx.translate(mx, my); ctx.scale(msc, msc);
+          ctx.globalAlpha = ma;
+
+          if (m.icon === 'plane') {
+            ctx.beginPath();
+            ctx.moveTo(10, 0); ctx.lineTo(-6, -8); ctx.lineTo(-4, 0); ctx.lineTo(-6, 8); ctx.closePath();
+            ctx.moveTo(-4, 0); ctx.lineTo(-10, -4); ctx.lineTo(-10, 4); ctx.closePath();
+            ctx.strokeStyle = gc + '1)'; ctx.lineWidth = 1; ctx.stroke();
+          } else if (m.icon === 'car') {
+            ctx.beginPath();
+            ctx.moveTo(-10, 0); ctx.lineTo(-8, -5); ctx.lineTo(2, -7); ctx.lineTo(8, -5);
+            ctx.lineTo(12, -2); ctx.lineTo(12, 2); ctx.lineTo(-10, 2); ctx.closePath();
+            ctx.strokeStyle = rc + '1)'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.beginPath(); ctx.arc(-5, 3, 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(8, 3, 2, 0, Math.PI * 2); ctx.stroke();
+          } else if (m.icon === 'bowl') {
+            ctx.beginPath();
+            ctx.moveTo(-8, -2); ctx.quadraticCurveTo(-10, 6, -5, 8);
+            ctx.lineTo(5, 8); ctx.quadraticCurveTo(10, 6, 8, -2); ctx.closePath();
+            ctx.strokeStyle = gc + '1)'; ctx.lineWidth = 1; ctx.stroke();
+            // Steam
+            var stY = -4 - Math.abs(Math.sin(t * 2 + mi)) * 4;
+            ctx.beginPath(); ctx.moveTo(-2, -3); ctx.quadraticCurveTo(0, stY, 2, -3);
+            ctx.strokeStyle = lc + '0.5)'; ctx.lineWidth = 0.7; ctx.stroke();
+          } else if (m.icon === 'book') {
+            ctx.fillStyle = gc + '0.3)'; ctx.strokeStyle = gc + '1)'; ctx.lineWidth = 1;
+            ctx.fillRect(-8, -5, 16, 10); ctx.strokeRect(-8, -5, 16, 10);
+            ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-6, 3);
+            ctx.strokeStyle = gc + '0.4)'; ctx.lineWidth = 0.5; ctx.stroke();
+          } else if (m.icon === 'dna') {
+            ctx.beginPath();
+            for (var d = 0; d < 8; d++) {
+              var dy = -8 + d * 2.3;
+              var dx1 = Math.sin(d * 0.8 + t * 2) * 5;
+              ctx.moveTo(dx1, dy); ctx.lineTo(-dx1, dy);
+            }
+            ctx.strokeStyle = rc + '0.6)'; ctx.lineWidth = 0.6; ctx.stroke();
+          } else if (m.icon === 'brain') {
+            ctx.beginPath();
+            ctx.arc(-3, -2, 6, 0.2, Math.PI * 2 - 0.2);
+            ctx.arc(3, -2, 6, 0.2 + Math.PI, Math.PI * 3 - 0.2);
+            ctx.strokeStyle = lc + '0.7)'; ctx.lineWidth = 0.8; ctx.stroke();
+          } else if (m.icon === 'beaker') {
+            ctx.beginPath();
+            ctx.moveTo(-3, -8); ctx.lineTo(-3, -2); ctx.lineTo(-7, 8); ctx.lineTo(7, 8); ctx.lineTo(3, -2); ctx.lineTo(3, -8);
+            ctx.strokeStyle = gc + '1)'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-5, 4); ctx.lineTo(5, 4);
+            ctx.strokeStyle = gc + '0.4)'; ctx.lineWidth = 0.6; ctx.stroke();
+          } else if (m.icon === 'star') {
+            ctx.beginPath();
+            for (var si = 0; si < 5; si++) {
+              var sa1 = (si / 5) * Math.PI * 2 - Math.PI / 2;
+              var sa2 = sa1 + Math.PI / 5;
+              if (si === 0) ctx.moveTo(Math.cos(sa1) * 7, Math.sin(sa1) * 7);
+              else ctx.lineTo(Math.cos(sa1) * 7, Math.sin(sa1) * 7);
+              ctx.lineTo(Math.cos(sa2) * 3, Math.sin(sa2) * 3);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = gc + '0.8)'; ctx.lineWidth = 0.8; ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Also keep some energy sparkles
+        for (var i = 0; i < 6; i++) {
+          var ea = t * (1.5 + i * 0.4) + i * 1.2;
+          var er = S * (0.3 + Math.sin(ea * 0.5) * 0.15);
+          var ex = Math.cos(ea) * er * 0.7;
+          var ey = Math.sin(ea) * er * 0.25;
+          if (ex < -bw + 4 || ex > bw - 4 || ey < -bh * 0.5 + 4 || ey > bh * 0.5 - 4) continue;
+          var sparkA = mAlpha * (0.4 + Math.sin(t * 3 + i) * 0.3);
+          ctx.beginPath(); ctx.arc(ex, ey, 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? gc + sparkA + ')' : rc + sparkA + ')';
+          ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        // When open: rising particles escaping
+        for (var i = 0; i < 8; i++) {
+          var ea = t * (1.5 + i * 0.3) + i * 1.2;
+          var er = S * (0.3 + Math.sin(ea * 0.5) * 0.2);
+          var ex = Math.cos(ea) * er * 0.8;
+          var ey = -bh * 0.3 + Math.sin(t + i) * bh * 0.5 - openT * bh;
+          var ea2 = 0.3 * (0.3 + Math.sin(t * 2 + i) * 0.3);
+          ctx.beginPath(); ctx.arc(ex, ey, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? gc + ea2 + ')' : rc + ea2 + ')';
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // ── Draw element icons (same style as design 1 but self-contained) ──
+    function drawPipette(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var c1 = C('#B8A880', '#6B5C38');
+      // Body
+      ctx.beginPath(); ctx.moveTo(-4, -28); ctx.lineTo(-4, 10); ctx.lineTo(4, 10); ctx.lineTo(4, -28); ctx.closePath();
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.5; ctx.stroke();
+      // Plunger
+      ctx.beginPath(); ctx.moveTo(-2, -28); ctx.lineTo(-2, -40); ctx.lineTo(2, -40); ctx.lineTo(2, -28);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -42, 4, 0, Math.PI * 2);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1; ctx.stroke();
+      // Tip
+      ctx.beginPath(); ctx.moveTo(-3, 10); ctx.lineTo(-1.5, 24); ctx.lineTo(1.5, 24); ctx.lineTo(3, 10);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.2; ctx.stroke();
+      // Droplet
+      var dy = Math.sin(t * 3) * 2;
+      ctx.beginPath(); ctx.arc(0, 28 + dy, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = C('rgba(168,136,46,0.6)', 'rgba(120,100,30,0.6)'); ctx.fill();
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    function drawPlate(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var c1 = C('#A8882E', '#7A6518');
+      var c2 = C('rgba(168,136,46,', 'rgba(100,85,20,');
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.2; ctx.strokeRect(-28, -18, 56, 36);
+      for (var r = 0; r < 5; r++) {
+        for (var cc = 0; cc < 8; cc++) {
+          var wx = -24 + cc * 7, wy = -14 + r * 7;
+          var fill = Math.sin(t * 2 + cc * 0.5 + r * 0.7);
+          ctx.beginPath(); ctx.arc(wx, wy, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = c2 + (fill > 0 ? 0.15 + fill * 0.4 : 0.08) + ')'; ctx.fill();
+          ctx.strokeStyle = c2 + '0.3)'; ctx.lineWidth = 0.5; ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    function drawRobot(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var c1 = C('#B8A880', '#6B5C38');
+      var c2 = C('rgba(184,168,128,0.4)', 'rgba(90,75,45,0.4)');
+      var a1 = Math.sin(t * 0.6) * 0.4, a2 = Math.sin(t * 0.8 + 1) * 0.5;
+      ctx.beginPath(); ctx.arc(0, 20, 8, 0, Math.PI * 2);
+      ctx.fillStyle = c2; ctx.fill(); ctx.strokeStyle = c1; ctx.lineWidth = 1.5; ctx.stroke();
+      var s1x = Math.sin(a1) * 22, s1y = 20 - Math.cos(a1) * 22;
+      ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(s1x, s1y);
+      ctx.strokeStyle = c1; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(s1x, s1y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = c2; ctx.fill(); ctx.strokeStyle = c1; ctx.lineWidth = 1; ctx.stroke();
+      var s2x = s1x + Math.sin(a1 + a2) * 18, s2y = s1y - Math.cos(a1 + a2) * 18;
+      ctx.beginPath(); ctx.moveTo(s1x, s1y); ctx.lineTo(s2x, s2y);
+      ctx.strokeStyle = c1; ctx.lineWidth = 2; ctx.stroke();
+      var ga = a1 + a2, grip = 3 + Math.sin(t * 2) * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(s2x - Math.cos(ga) * grip, s2y - Math.sin(ga) * grip);
+      ctx.lineTo(s2x + Math.sin(ga) * 6, s2y - Math.cos(ga) * 6);
+      ctx.moveTo(s2x + Math.cos(ga) * grip, s2y + Math.sin(ga) * grip);
+      ctx.lineTo(s2x + Math.sin(ga) * 6, s2y - Math.cos(ga) * 6);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    function drawECG(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      for (var i = 0; i <= 60; i++) {
+        var px = -30 + i, py = 0;
+        var local = ((i + t * 30) % 30) / 30;
+        if (local > 0.35 && local < 0.4) py = -4;
+        else if (local > 0.4 && local < 0.44) py = -18;
+        else if (local > 0.44 && local < 0.48) py = 8;
+        else if (local > 0.48 && local < 0.52) py = -2;
+        else if (local > 0.6 && local < 0.72) py = -4 * Math.sin((local - 0.6) / 0.12 * Math.PI);
+        else py = Math.sin(i * 0.2 - t * 3) * 0.8;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = C('#9A505C', '#7A3448'); ctx.lineWidth = 1.8; ctx.stroke();
+      // EEG under
+      ctx.beginPath();
+      for (var i = 0; i <= 60; i++) {
+        var px = -30 + i;
+        var py = 14 + Math.sin(i * 0.25 - t * 2.5) * 5 + Math.sin(i * 0.6 - t * 4) * 2;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = C('#B8A880', '#6B5C38'); ctx.lineWidth = 1.2; ctx.stroke();
+      // Grid
+      ctx.strokeStyle = C('rgba(184,168,128,0.08)', 'rgba(90,75,45,0.08)'); ctx.lineWidth = 0.4;
+      for (var g = -30; g <= 30; g += 10) { ctx.beginPath(); ctx.moveTo(g, -22); ctx.lineTo(g, 22); ctx.stroke(); }
+      for (var g = -20; g <= 20; g += 10) { ctx.beginPath(); ctx.moveTo(-30, g); ctx.lineTo(30, g); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    function drawDNA(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      var c1 = C('#A8882E', '#7A6518'), c2 = C('#9A505C', '#7A3448');
+      for (var i = 0; i <= 30; i++) {
+        var frac = i / 30, yy = -24 + frac * 48;
+        var phase = frac * Math.PI * 3 - t * 1.5;
+        var x1 = Math.sin(phase) * 10, x2 = Math.sin(phase + Math.PI) * 10;
+        var d1 = Math.cos(phase), d2 = Math.cos(phase + Math.PI);
+        if (i > 0) {
+          var py = -24 + ((i - 1) / 30) * 48, pp = ((i - 1) / 30) * Math.PI * 3 - t * 1.5;
+          ctx.beginPath(); ctx.moveTo(Math.sin(pp) * 10, py); ctx.lineTo(x1, yy);
+          ctx.strokeStyle = c1; ctx.lineWidth = 1.5; ctx.globalAlpha = a * (0.4 + d1 * 0.3); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(Math.sin(pp + Math.PI) * 10, py); ctx.lineTo(x2, yy);
+          ctx.strokeStyle = c2; ctx.lineWidth = 1.5; ctx.globalAlpha = a * (0.4 + d2 * 0.3); ctx.stroke();
+        }
+        if (i % 3 === 0) {
+          ctx.globalAlpha = a * 0.5;
+          ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x2, yy);
+          ctx.strokeStyle = C('rgba(184,168,128,0.3)', 'rgba(90,75,45,0.3)'); ctx.lineWidth = 0.8; ctx.stroke();
+          ctx.beginPath(); ctx.arc(x1, yy, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = c1; ctx.fill();
+          ctx.beginPath(); ctx.arc(x2, yy, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = c2; ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    function drawNetwork(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var layers = [3, 5, 4, 2], layerX = [-22, -7, 7, 22];
+      var np = [];
+      var c1 = C('#9A505C', '#7A3448'), c2 = C('rgba(154,80,92,', 'rgba(100,40,55,');
+      for (var l = 0; l < layers.length; l++) {
+        var nodes = [];
+        for (var n = 0; n < layers[l]; n++) nodes.push({ x: layerX[l], y: (n - (layers[l] - 1) / 2) * 10 });
+        np.push(nodes);
+      }
+      for (var l = 0; l < layers.length - 1; l++) {
+        for (var aa = 0; aa < np[l].length; aa++) {
+          for (var b = 0; b < np[l + 1].length; b++) {
+            var sig = Math.sin(t * 2 + aa + b + l) * 0.5 + 0.5;
+            ctx.beginPath(); ctx.moveTo(np[l][aa].x, np[l][aa].y); ctx.lineTo(np[l + 1][b].x, np[l + 1][b].y);
+            ctx.strokeStyle = c2 + (0.08 + sig * 0.15) + ')'; ctx.lineWidth = 0.5 + sig * 0.5; ctx.stroke();
+          }
+        }
+      }
+      for (var l = 0; l < np.length; l++) {
+        for (var n = 0; n < np[l].length; n++) {
+          var nd = np[l][n], p = Math.sin(t * 2.5 + l * 1.5 + n) * 0.5 + 0.5;
+          ctx.beginPath(); ctx.arc(nd.x, nd.y, 2.5 + p, 0, Math.PI * 2);
+          ctx.fillStyle = c2 + (0.3 + p * 0.4) + ')'; ctx.fill();
+          ctx.strokeStyle = c1; ctx.lineWidth = 0.8; ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    function drawEEG(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var colors = [C('#B8A880', '#6B5C38'), C('#9A505C', '#7A3448'), C('#A8882E', '#7A6518')];
+      for (var ch = 0; ch < 3; ch++) {
+        ctx.beginPath();
+        for (var i = 0; i <= 50; i++) {
+          var px = -25 + i;
+          var py = (ch - 1) * 12 + Math.sin(i * 0.15 * (ch + 1) - t * (2 + ch)) * (4 - ch * 0.5);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = colors[ch]; ctx.lineWidth = 1.3; ctx.stroke();
+      }
+      // Channel labels
+      ctx.font = '7px monospace';
+      ctx.fillStyle = C('rgba(184,168,128,0.5)', 'rgba(90,75,45,0.5)');
+      ctx.fillText('F3', -34, -10); ctx.fillText('C4', -34, 2); ctx.fillText('O1', -34, 14);
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    function drawMolecule(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot + t * 0.3);
+      ctx.globalAlpha = a;
+      var c1 = C('#A8882E', '#7A6518'), c2 = C('#9A505C', '#7A3448');
+      // Hexagonal ring
+      var pts = [];
+      for (var i = 0; i < 6; i++) {
+        var ang = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        pts.push({ x: Math.cos(ang) * 14, y: Math.sin(ang) * 14 });
+      }
+      ctx.beginPath();
+      for (var i = 0; i < 6; i++) {
+        if (i === 0) ctx.moveTo(pts[i].x, pts[i].y); else ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.closePath(); ctx.strokeStyle = c1; ctx.lineWidth = 1.5; ctx.stroke();
+      // Double bonds
+      ctx.beginPath(); ctx.moveTo(pts[0].x * 0.8, pts[0].y * 0.8); ctx.lineTo(pts[1].x * 0.8, pts[1].y * 0.8);
+      ctx.moveTo(pts[2].x * 0.8, pts[2].y * 0.8); ctx.lineTo(pts[3].x * 0.8, pts[3].y * 0.8);
+      ctx.moveTo(pts[4].x * 0.8, pts[4].y * 0.8); ctx.lineTo(pts[5].x * 0.8, pts[5].y * 0.8);
+      ctx.strokeStyle = c1; ctx.lineWidth = 0.8; ctx.stroke();
+      // Atoms at vertices
+      for (var i = 0; i < 6; i++) {
+        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? c1 : c2; ctx.fill();
+      }
+      // Side chains
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[0].x + 8, pts[0].y - 12);
+      ctx.moveTo(pts[3].x, pts[3].y); ctx.lineTo(pts[3].x - 8, pts[3].y + 12);
+      ctx.strokeStyle = c2; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(pts[0].x + 8, pts[0].y - 12, 2, 0, Math.PI * 2);
+      ctx.fillStyle = C('rgba(168,136,46,0.6)', 'rgba(100,85,20,0.6)'); ctx.fill();
+      ctx.beginPath(); ctx.arc(pts[3].x - 8, pts[3].y + 12, 2, 0, Math.PI * 2);
+      ctx.fillStyle = C('rgba(154,80,92,0.6)', 'rgba(100,40,55,0.6)'); ctx.fill();
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    // ── Airplane (traveling) ──
+    function drawAirplane(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var c1 = C('#B8A880', '#6B5C38');
+      var c2 = C('rgba(184,168,128,', 'rgba(90,75,45,');
+      // Fuselage
+      ctx.beginPath();
+      ctx.moveTo(28, 0); ctx.quadraticCurveTo(30, -2, 28, -3);
+      ctx.lineTo(-18, -3); ctx.quadraticCurveTo(-22, -1.5, -22, 0);
+      ctx.quadraticCurveTo(-22, 1.5, -18, 3); ctx.lineTo(28, 3);
+      ctx.quadraticCurveTo(30, 2, 28, 0);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = c2 + '0.15)'; ctx.fill();
+      // Wings
+      ctx.beginPath();
+      ctx.moveTo(4, -3); ctx.lineTo(10, -20); ctx.lineTo(16, -20);
+      ctx.lineTo(12, -3);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = c2 + '0.2)'; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(4, 3); ctx.lineTo(10, 20); ctx.lineTo(16, 20);
+      ctx.lineTo(12, 3);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = c2 + '0.2)'; ctx.fill();
+      // Tail fin
+      ctx.beginPath();
+      ctx.moveTo(-18, -3); ctx.lineTo(-22, -12); ctx.lineTo(-14, -12); ctx.lineTo(-14, -3);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = c2 + '0.15)'; ctx.fill();
+      // Windows
+      for (var i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(-8 + i * 6, -1, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = C('rgba(168,136,46,' + (0.3 + Math.sin(t * 3 + i) * 0.2) + ')', 'rgba(100,85,20,' + (0.3 + Math.sin(t * 3 + i) * 0.2) + ')');
+        ctx.fill();
+      }
+      // Contrail
+      var trailAlpha = 0.15 + Math.sin(t * 2) * 0.1;
+      ctx.beginPath();
+      ctx.moveTo(-22, -1); ctx.lineTo(-38 - Math.sin(t * 4) * 3, -2 + Math.sin(t * 5) * 2);
+      ctx.moveTo(-22, 1); ctx.lineTo(-38 - Math.sin(t * 4 + 1) * 3, 2 + Math.sin(t * 5 + 1) * 2);
+      ctx.strokeStyle = c2 + trailAlpha + ')'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    // ── F1 Car ──
+    function drawF1Car(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var c1 = C('#9A505C', '#7A3448');
+      var c2 = C('rgba(154,80,92,', 'rgba(100,40,55,');
+      var cg = C('#B8A880', '#6B5C38');
+      // Body
+      ctx.beginPath();
+      ctx.moveTo(-22, 2); ctx.lineTo(-18, -3); ctx.lineTo(-10, -5);
+      ctx.lineTo(0, -8); ctx.lineTo(10, -8); ctx.lineTo(18, -5);
+      ctx.lineTo(24, -3); ctx.lineTo(26, 0); ctx.lineTo(26, 3);
+      ctx.lineTo(-22, 3); ctx.closePath();
+      ctx.fillStyle = c2 + '0.25)'; ctx.fill();
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.5; ctx.stroke();
+      // Cockpit
+      ctx.beginPath();
+      ctx.moveTo(2, -8); ctx.quadraticCurveTo(5, -14, 10, -14);
+      ctx.quadraticCurveTo(14, -14, 14, -8);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.2; ctx.stroke();
+      // Front wing
+      ctx.beginPath();
+      ctx.moveTo(24, -1); ctx.lineTo(32, -4); ctx.lineTo(34, -2); ctx.lineTo(26, 1);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1; ctx.stroke();
+      // Rear wing
+      ctx.beginPath();
+      ctx.moveTo(-18, -3); ctx.lineTo(-24, -12); ctx.lineTo(-20, -12); ctx.lineTo(-14, -5);
+      ctx.strokeStyle = c1; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-25, -13); ctx.lineTo(-17, -13);
+      ctx.strokeStyle = c1; ctx.lineWidth = 2; ctx.stroke();
+      // Wheels (spinning)
+      var wSpin = t * 8;
+      [-12, 20].forEach(function(wx) {
+        ctx.beginPath(); ctx.arc(wx, 5, 5, 0, Math.PI * 2);
+        ctx.fillStyle = C('rgba(40,35,25,0.6)', 'rgba(60,55,40,0.6)'); ctx.fill();
+        ctx.strokeStyle = cg; ctx.lineWidth = 1; ctx.stroke();
+        // Spokes
+        for (var s = 0; s < 3; s++) {
+          var sa = wSpin + (s / 3) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(wx, 5);
+          ctx.lineTo(wx + Math.cos(sa) * 4, 5 + Math.sin(sa) * 4);
+          ctx.strokeStyle = cg; ctx.lineWidth = 0.6; ctx.stroke();
+        }
+      });
+      // Number
+      ctx.font = 'bold 6px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = c1;
+      ctx.fillText('1', 8, -3);
+      ctx.textAlign = 'start';
+      // Speed lines
+      var spd = 0.3 + Math.sin(t * 3) * 0.15;
+      ctx.strokeStyle = c2 + spd + ')'; ctx.lineWidth = 0.7;
+      for (var l = 0; l < 3; l++) {
+        var ly = -4 + l * 4;
+        ctx.beginPath(); ctx.moveTo(-28 - l * 3, ly); ctx.lineTo(-34 - l * 3 - Math.sin(t * 5 + l) * 3, ly);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    // ── Indian Food (curry bowl with naan and steam) ──
+    function drawCurry(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var cg = C('#A8882E', '#7A6518');
+      var cr = C('#9A505C', '#7A3448');
+      var cb = C('rgba(168,136,46,', 'rgba(100,85,20,');
+      // Bowl
+      ctx.beginPath();
+      ctx.moveTo(-18, -2); ctx.quadraticCurveTo(-20, 12, -10, 16);
+      ctx.lineTo(10, 16); ctx.quadraticCurveTo(20, 12, 18, -2);
+      ctx.closePath();
+      ctx.fillStyle = cb + '0.2)'; ctx.fill();
+      ctx.strokeStyle = cg; ctx.lineWidth = 1.5; ctx.stroke();
+      // Curry surface (orange-gold)
+      ctx.beginPath();
+      ctx.ellipse(0, -1, 17, 5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = cb + '0.35)'; ctx.fill();
+      ctx.strokeStyle = cg; ctx.lineWidth = 0.8; ctx.stroke();
+      // Curry swirl detail
+      ctx.beginPath();
+      ctx.arc(-3, -1, 5, 0, Math.PI * 1.5);
+      ctx.strokeStyle = C('rgba(200,160,50,0.3)', 'rgba(140,110,30,0.3)'); ctx.lineWidth = 1; ctx.stroke();
+      // Garnish dots
+      for (var i = 0; i < 4; i++) {
+        var gx = -6 + i * 4 + Math.sin(t + i) * 0.5;
+        ctx.beginPath(); ctx.arc(gx, -2 + Math.cos(t * 0.8 + i) * 0.5, 1, 0, Math.PI * 2);
+        ctx.fillStyle = C('rgba(80,140,60,0.5)', 'rgba(50,100,35,0.5)'); ctx.fill();
+      }
+      // Naan bread beside bowl
+      ctx.beginPath();
+      ctx.moveTo(20, 8); ctx.quadraticCurveTo(28, 2, 32, 6);
+      ctx.quadraticCurveTo(36, 12, 30, 18);
+      ctx.quadraticCurveTo(24, 20, 20, 14); ctx.closePath();
+      ctx.fillStyle = cb + '0.18)'; ctx.fill();
+      ctx.strokeStyle = cg; ctx.lineWidth = 1; ctx.stroke();
+      // Char spots on naan
+      ctx.beginPath(); ctx.arc(25, 10, 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = C('rgba(120,90,30,0.3)', 'rgba(80,60,15,0.3)'); ctx.fill();
+      ctx.beginPath(); ctx.arc(28, 14, 1, 0, Math.PI * 2); ctx.fill();
+      // Steam wisps
+      for (var s = 0; s < 3; s++) {
+        var sx = -6 + s * 6;
+        var steamY = -6 - Math.abs(Math.sin(t * 1.2 + s * 1.5)) * 12;
+        var steamA = 0.15 + Math.sin(t * 1.5 + s) * 0.1;
+        ctx.beginPath();
+        ctx.moveTo(sx, -4);
+        ctx.quadraticCurveTo(sx + Math.sin(t * 2 + s) * 4, steamY + 5, sx + Math.sin(t * 1.5 + s) * 3, steamY);
+        ctx.strokeStyle = C('rgba(184,168,128,' + steamA + ')', 'rgba(90,75,45,' + steamA + ')');
+        ctx.lineWidth = 1.2; ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    // ── Books (stacked with bookmark) ──
+    function drawBooks(x, y, sc, a, t, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+      ctx.globalAlpha = a;
+      var cg = C('#A8882E', '#7A6518');
+      var cr = C('#9A505C', '#7A3448');
+      var cb = C('rgba(184,168,128,', 'rgba(90,75,45,');
+      var crb = C('rgba(154,80,92,', 'rgba(100,40,55,');
+      // Book 1 (bottom, angled slightly)
+      ctx.save(); ctx.rotate(-0.08);
+      ctx.fillStyle = cb + '0.2)'; ctx.strokeStyle = cg; ctx.lineWidth = 1.2;
+      ctx.fillRect(-16, 4, 32, 10); ctx.strokeRect(-16, 4, 32, 10);
+      // Spine lines
+      ctx.beginPath(); ctx.moveTo(-14, 6); ctx.lineTo(-14, 12); ctx.strokeStyle = cb + '0.3)'; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(-12, 12); ctx.stroke();
+      // Title lines
+      ctx.fillStyle = cb + '0.4)';
+      ctx.fillRect(-4, 7.5, 16, 1.2);
+      ctx.fillRect(-2, 10, 12, 1);
+      ctx.restore();
+      // Book 2 (middle, different color)
+      ctx.save(); ctx.rotate(0.05);
+      ctx.fillStyle = crb + '0.2)'; ctx.strokeStyle = cr; ctx.lineWidth = 1.2;
+      ctx.fillRect(-14, -4, 30, 9); ctx.strokeRect(-14, -4, 30, 9);
+      ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(-12, 3); ctx.strokeStyle = crb + '0.3)'; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-10, -2); ctx.lineTo(-10, 3); ctx.stroke();
+      ctx.fillStyle = crb + '0.4)';
+      ctx.fillRect(-2, -1.5, 14, 1.2);
+      ctx.fillRect(0, 1, 10, 1);
+      ctx.restore();
+      // Book 3 (top, thinner)
+      ctx.save(); ctx.rotate(-0.03);
+      ctx.fillStyle = cb + '0.15)'; ctx.strokeStyle = cg; ctx.lineWidth = 1.2;
+      ctx.fillRect(-12, -12, 28, 8); ctx.strokeRect(-12, -12, 28, 8);
+      ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(-10, -6); ctx.strokeStyle = cb + '0.3)'; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.fillStyle = cb + '0.4)';
+      ctx.fillRect(0, -9.5, 12, 1.2);
+      ctx.restore();
+      // Bookmark ribbon (sticking out of middle book)
+      var ribbonWave = Math.sin(t * 2) * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(14, -4); ctx.lineTo(14, -16 + ribbonWave);
+      ctx.lineTo(12, -13 + ribbonWave); ctx.lineTo(10, -16 + ribbonWave);
+      ctx.lineTo(10, -4);
+      ctx.fillStyle = C('rgba(180,60,70,0.5)', 'rgba(140,40,50,0.5)'); ctx.fill();
+      // Reading sparkle
+      var sparkle = Math.sin(t * 4) * 0.5 + 0.5;
+      ctx.beginPath(); ctx.arc(18, -14, 2 * sparkle, 0, Math.PI * 2);
+      ctx.fillStyle = C('rgba(168,136,46,' + (sparkle * 0.4) + ')', 'rgba(100,85,20,' + (sparkle * 0.4) + ')');
+      ctx.fill();
+      ctx.globalAlpha = 1; ctx.restore();
+    }
+
+    var drawFns = {
+      pipette: drawPipette, plate: drawPlate, robot: drawRobot,
+      ecg: drawECG, dna: drawDNA, network: drawNetwork,
+      eeg: drawEEG, molecule: drawMolecule,
+      airplane: drawAirplane, f1car: drawF1Car, curry: drawCurry, books: drawBooks
+    };
+
+    // ── Connection lines from settled items back to brain center ──
+    function drawConnections(t) {
+      if (openT < 0.5) return;
+      var connAlpha = (openT - 0.5) * 2; // fade in after half-open
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (it.alpha < 0.1) continue;
+        var pulse = 0.3 + Math.sin(t * 1.5 + i * 1.2) * 0.2;
+        ctx.beginPath();
+        // Curved line
+        var midX = (it.x + cx) / 2 + Math.sin(t + i) * 15;
+        var midY = (it.y + cy) / 2 + Math.cos(t + i) * 10;
+        ctx.moveTo(it.x, it.y);
+        ctx.quadraticCurveTo(midX, midY, cx, cy);
+        ctx.strokeStyle = C(
+          'rgba(184,168,128,' + (pulse * connAlpha * 0.15) + ')',
+          'rgba(90,75,45,' + (pulse * connAlpha * 0.12) + ')'
+        );
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([3, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Traveling dot along connection
+        var dotT = (t * 0.8 + i * 0.4) % 1;
+        var dx = (1 - dotT) * (1 - dotT) * it.x + 2 * (1 - dotT) * dotT * midX + dotT * dotT * cx;
+        var dy = (1 - dotT) * (1 - dotT) * it.y + 2 * (1 - dotT) * dotT * midY + dotT * dotT * cy;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 2, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0
+          ? C('rgba(168,136,46,' + (connAlpha * 0.5) + ')', 'rgba(100,85,20,' + (connAlpha * 0.5) + ')')
+          : C('rgba(154,80,92,' + (connAlpha * 0.5) + ')', 'rgba(100,40,55,' + (connAlpha * 0.5) + ')');
+        ctx.fill();
+      }
+    }
+
+    // ── Main loop ──
+    var time = 0;
+    function draw() {
+      time += 0.016;
+      ctx.clearRect(0, 0, W, H);
+
+      var sc = Math.min(W, H) / 500;
+
+      // Update open/close transition
+      if (opened && openT < 1) openT = Math.min(1, openT + 0.025);
+      if (!opened && openT > 0) openT = Math.max(0, openT - 0.03);
+
+      // Shake when closed (subtle idle shake, stronger near click)
+      if (!opened) {
+        shakeT = 0.15 + Math.sin(time * 3) * 0.1; // idle wobble
+      } else {
+        shakeT *= 0.95;
+      }
+
+      // Burst flash
+      burstFlash *= 0.94;
+
+      // ── Ambient particles ──
+      var pCol = C('rgba(184,168,128,', 'rgba(90,75,45,');
+      for (var i = 0; i < ambient.length; i++) {
+        var p = ambient[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = pCol + p.a + ')'; ctx.fill();
+      }
+
+      // ── Burst flash overlay ──
+      if (burstFlash > 0.01) {
+        var fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(W, H) * 0.5);
+        fg.addColorStop(0, C('rgba(184,168,128,' + (burstFlash * 0.3) + ')', 'rgba(90,75,45,' + (burstFlash * 0.2) + ')'));
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // ── Debris particles ──
+      for (var i = debris.length - 1; i >= 0; i--) {
+        var d = debris[i];
+        d.x += d.vx; d.y += d.vy;
+        d.vy += 0.08; // gravity
+        d.vx *= 0.99;
+        d.life -= d.decay;
+        if (d.life <= 0) { debris.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
+        ctx.fillStyle = d.color === 'gold'
+          ? C('rgba(168,136,46,' + (d.life * 0.6) + ')', 'rgba(100,85,20,' + (d.life * 0.6) + ')')
+          : C('rgba(154,80,92,' + (d.life * 0.6) + ')', 'rgba(100,40,55,' + (d.life * 0.6) + ')');
+        ctx.fill();
+      }
+
+      // ── Connection lines (when open) ──
+      drawConnections(time);
+
+      // ── Brain (fades as it opens) ──
+      var brainAlpha = 1 - openT * 0.7;
+      if (brainAlpha > 0.05) {
+        ctx.globalAlpha = brainAlpha;
+        drawBrainClosed(time, shakeT * (1 - openT));
+        ctx.globalAlpha = 1;
+      }
+
+      // ── Hint text on the box face (before first click) ──
+      if (hintAlpha > 0) {
+        // Slow fade out after click
+        if (clickCount > 0) hintAlpha = Math.max(0, hintAlpha - 0.02);
+        // Gentle subtle pulse (stays mostly visible)
+        var hPulse = 0.85 + Math.sin(time * 1.5) * 0.15;
+        ctx.globalAlpha = hintAlpha * hPulse;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.letterSpacing = '2px';
+        ctx.fillStyle = C('#B8A880', '#6B5C38');
+        // Draw on the box face (above the emblem)
+        ctx.fillText('CLICK TO EXPLORE', cx, cy - Math.min(W, H) * 0.04);
+        ctx.globalAlpha = 1;
+        ctx.textAlign = 'start';
+        ctx.letterSpacing = '0px';
+      }
+
+      // ── Items ──
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+
+        if (opened) {
+          // Physics: burst then settle toward target
+          var tx = it.targetX * W;
+          var ty = it.targetY * H;
+          // Apply velocity with damping
+          it.vx *= 0.96;
+          it.vy *= 0.96;
+          it.vy += 0.05; // slight gravity
+          // Spring toward target
+          it.vx += (tx - it.x) * 0.008;
+          it.vy += (ty - it.y) * 0.008;
+          it.x += it.vx;
+          it.y += it.vy;
+          // Scale and alpha
+          it.scale += (1 - it.scale) * 0.06;
+          it.alpha += (1 - it.alpha) * 0.05;
+        } else if (openT > 0) {
+          // Closing: pull back to center
+          it.x += (cx - it.x) * 0.08;
+          it.y += (cy - it.y) * 0.08;
+          it.scale += (0 - it.scale) * 0.06;
+          it.alpha += (0 - it.alpha) * 0.08;
+        }
+
+        if (it.alpha > 0.02 && it.scale > 0.02) {
+          // Gentle bob when settled
+          var bob = opened ? Math.sin(time * it.bobSpeed + it.bob) * 3 : 0;
+          var finalRot = it.rot + Math.sin(time * 0.3 + i) * 0.05;
+          drawFns[it.type](it.x, it.y + bob, sc * it.scale, it.alpha, time, finalRot);
+        }
+      }
+
+      // ── Small brain ghost in center when open (faint) ──
+      if (openT > 0.5) {
+        var ghostA = (openT - 0.5) * 0.4;
+        ctx.globalAlpha = ghostA;
+        drawBrainClosed(time, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+</script>
+
+</body>
+</html>
